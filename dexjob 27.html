@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>DexJob</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',sans-serif;background:#0a0a0f;color:#f0ede8;min-height:100vh}
+:root{--gold:#c9a84c;--gold-light:#f0d080;--card:#13131a;--card2:#1a1a24;--border:#2a2a3a;--muted:#888;--green:#4cc97a;--red:#e24b4a;--blue:#4c8ec9}
+
+nav{display:flex;align-items:center;justify-content:space-between;padding:1rem 2rem;border-bottom:1px solid var(--border);background:#0d0d14;position:sticky;top:0;z-index:100}
+.logo{font-size:1.4rem;font-weight:800;color:var(--gold);cursor:pointer;letter-spacing:-1px}
+.logo span{color:#fff}
+.nav-right{display:flex;gap:.7rem;align-items:center}
+.nav-btn-out{background:transparent;color:var(--muted);border:1px solid var(--border);padding:.48rem 1rem;border-radius:8px;font-size:.82rem;cursor:pointer;transition:all .2s}
+.nav-btn-out:hover{border-color:var(--gold);color:var(--gold)}
+.nav-btn{background:var(--gold);color:#0a0a0f;border:none;padding:.52rem 1.1rem;border-radius:8px;font-weight:700;font-size:.82rem;cursor:pointer;position:relative}
+.nav-btn:hover{background:var(--gold-light)}
+.nav-user{display:flex;align-items:center;gap:.6rem;cursor:pointer;padding:.4rem .8rem;border-radius:8px;transition:background .2s}
+.nav-user:hover{background:var(--card2)}
+.nav-avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700}
+.popup-wrap{position:absolute;top:calc(100% + 8px);right:0;background:#13131a;border:1px solid var(--border);border-radius:12px;padding:1rem;min-width:230px;box-shadow:0 8px 32px rgba(0,0,0,.5);z-index:999;display:none}
+.popup-wrap.show{display:block}
+.popup-title{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:.7rem}
+.popup-opt{display:flex;align-items:center;gap:.7rem;padding:.75rem .9rem;border-radius:9px;border:1px solid var(--border);cursor:pointer;transition:all .2s;margin-bottom:.4rem}
+.popup-opt:last-child{margin-bottom:0}
+.popup-opt:hover{border-color:var(--gold)}
+.popup-opt-icon{font-size:1.3rem}
+.popup-opt-text strong{display:block;font-size:.86rem;font-weight:600}
+.popup-opt-text span{font-size:.74rem;color:var(--muted)}
+
+.page{display:none}.page.active{display:block}
+
+/* HERO */
+.hero-wrap{display:grid;grid-template-columns:1fr 340px;gap:2.5rem;align-items:center;padding:2.5rem 2rem;max-width:1100px;margin:0 auto}
+.hero-left{display:flex;flex-direction:column;gap:1.1rem}
+.hero-badge{display:inline-block;background:rgba(201,168,76,.12);border:1px solid rgba(201,168,76,.3);color:var(--gold);font-size:.72rem;padding:.28rem .8rem;border-radius:20px;letter-spacing:.5px;width:fit-content}
+.hero-left h1{font-size:2.1rem;font-weight:800;line-height:1.15}
+.hero-left h1 span{color:var(--gold)}
+.hero-left>p{color:var(--muted);font-size:.9rem;line-height:1.65}
+.hero-search{display:flex;gap:.35rem;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:.32rem}
+.hero-search select,.hero-search input{background:transparent;border:none;outline:none;color:#fff;font-size:.82rem;padding:.42rem .6rem;flex:1;min-width:0}
+.hero-search select option{background:#1a1a24}
+.hs-btn{background:var(--gold);color:#0a0a0f;border:none;padding:.52rem 1rem;border-radius:7px;font-weight:700;font-size:.8rem;cursor:pointer;white-space:nowrap}
+.hs-btn:hover{background:var(--gold-light)}
+.hero-trust{display:flex;gap:1rem;flex-wrap:wrap}
+.hero-trust span{font-size:.74rem;color:var(--muted)}
+.hero-right{position:relative}
+.carousel-wrap{position:relative;border-radius:14px;overflow:hidden;height:260px;width:340px;border:1px solid var(--border)}
+.carousel-track{display:flex;height:100%;transition:transform .5s cubic-bezier(.4,0,.2,1)}
+.carousel-slide{min-width:100%;height:100%;position:relative;flex-shrink:0;display:flex;align-items:center;justify-content:center;padding:1.6rem 1.8rem}
+.slide-inner{position:relative;z-index:2;display:flex;flex-direction:column;gap:.65rem;width:100%}
+.slide-icon-wrap{width:40px;height:40px;border-radius:9px;border:1px solid;display:flex;align-items:center;justify-content:center}
+.slide-icon-em{font-size:1.3rem;line-height:1}
+.slide-stars{color:#f0d080;font-size:.88rem;letter-spacing:2px}
+.slide-quote{font-size:.85rem;line-height:1.58;color:rgba(255,255,255,.85);font-style:italic}
+.slide-client-row{display:flex;align-items:center;gap:.6rem}
+.slide-client-av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.72rem;flex-shrink:0}
+.slide-client-name{font-size:.74rem;color:rgba(255,255,255,.55)}
+.slide-role-tag{font-size:.66rem;font-weight:600;margin-top:.1rem}
+.slide-deco{position:absolute;width:180px;height:180px;border-radius:50%;border:1px solid;bottom:-50px;right:-50px;z-index:1}
+.car-prev,.car-next{position:absolute;top:50%;transform:translateY(-50%);background:rgba(10,10,15,.6);border:1px solid var(--border);color:rgba(255,255,255,.5);width:28px;height:28px;border-radius:50%;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;z-index:10;line-height:1}
+.car-prev{left:.5rem}.car-next{right:.5rem}
+.car-prev:hover,.car-next:hover{border-color:var(--gold);color:var(--gold)}
+.carousel-dots{position:absolute;bottom:.6rem;left:50%;transform:translateX(-50%);display:flex;gap:.35rem;z-index:10}
+.cdot{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.22);cursor:pointer;transition:all .22s}
+.cdot.active{background:var(--gold);width:14px;border-radius:3px}
+
+.stats-bar{display:flex;align-items:center;justify-content:center;padding:1.1rem 2rem;border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--card);flex-wrap:wrap}
+.stat-item{text-align:center;padding:0 1.3rem}
+.stat-n{font-size:1.25rem;font-weight:800;color:var(--gold)}
+.stat-l{font-size:.68rem;color:var(--muted);margin-top:.12rem}
+.stat-div{width:1px;height:26px;background:var(--border)}
+
+section{padding:1.8rem 2rem}
+.section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.3rem}
+.section-title{font-size:1.1rem;font-weight:700}
+.section-title span{color:var(--gold)}
+.see-all{color:var(--gold);font-size:.8rem;cursor:pointer;background:none;border:none;text-decoration:underline}
+.categories{display:flex;gap:.5rem;flex-wrap:wrap}
+.cat{background:var(--card);border:1px solid var(--border);border-radius:9px;padding:.58rem .9rem;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:.45rem;font-size:.8rem}
+.cat:hover{border-color:var(--gold);color:var(--gold)}
+.cat-em{font-size:1rem}
+.how-section{background:var(--card);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.how-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+.how-card{text-align:center;padding:1.1rem .7rem;position:relative}
+.how-num{position:absolute;top:.6rem;right:.7rem;font-weight:800;color:rgba(201,168,76,.12);font-size:1.9rem;line-height:1}
+.how-icon{font-size:1.7rem;margin-bottom:.5rem}
+.how-card strong{display:block;font-size:.88rem;font-weight:700;margin-bottom:.35rem}
+.how-card p{font-size:.75rem;color:var(--muted);line-height:1.5}
+.cta-banner{margin:1.5rem 2rem;background:rgba(201,168,76,.07);border:1px solid rgba(201,168,76,.18);border-radius:14px;padding:1.5rem 2rem;display:flex;align-items:center;justify-content:space-between;gap:1.5rem}
+.cta-text h2{font-size:1.05rem;font-weight:800;margin-bottom:.25rem}
+.cta-text p{color:var(--muted);font-size:.82rem}
+
+/* PROS */
+.pros-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1.2rem}
+.pro-card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;transition:all .22s;cursor:pointer;position:relative}
+.pro-card:hover{border-color:var(--gold);transform:translateY(-3px)}
+.pro-card-top{padding:1.2rem 1.2rem .8rem;display:flex;gap:.9rem;align-items:flex-start}
+.avatar{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1rem;font-weight:700;flex-shrink:0;position:relative}
+.avail-dot{position:absolute;bottom:1px;right:1px;width:11px;height:11px;border-radius:50%;border:2px solid var(--card)}
+.avail-dot.on{background:var(--green)}.avail-dot.off{background:var(--muted)}
+.pro-info h3{font-size:.92rem;font-weight:700;margin-bottom:.18rem}
+.pro-info .role{font-size:.74rem;color:var(--gold);margin-bottom:.3rem}
+.pro-info .loc{font-size:.72rem;color:var(--muted)}
+.stars-row{display:flex;align-items:center;gap:.25rem;font-size:.76rem;color:#f0d080;margin-top:.25rem}
+.stars-row span{color:var(--muted)}
+.pro-tags{display:flex;gap:.35rem;flex-wrap:wrap;padding:0 1.2rem .8rem}
+.tag{background:rgba(201,168,76,.1);color:var(--gold);font-size:.68rem;padding:.2rem .55rem;border-radius:20px}
+.pro-card-bottom{border-top:1px solid var(--border);padding:.85rem 1.2rem;display:flex;justify-content:space-between;align-items:center}
+.price{font-size:.76rem;color:var(--muted)}
+.price strong{color:#fff;font-size:.92rem}
+.hire-btn{background:var(--gold);color:#0a0a0f;border:none;padding:.38rem .95rem;border-radius:7px;font-weight:700;font-size:.75rem;cursor:pointer}
+.hire-btn:hover{background:var(--gold-light)}
+.new-badge{background:rgba(76,201,122,.15);color:var(--green);font-size:.62rem;padding:.18rem .45rem;border-radius:20px;border:1px solid rgba(76,201,122,.3);margin-left:.4rem}
+.top-badge{background:rgba(201,168,76,.15);color:var(--gold);font-size:.62rem;padding:.18rem .45rem;border-radius:20px;border:1px solid rgba(201,168,76,.4);margin-left:.4rem}
+
+/* FILTROS */
+.filter-bar{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap;margin-bottom:1.3rem;padding:1rem 1.2rem;background:var(--card);border:1px solid var(--border);border-radius:12px}
+.filter-bar label{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.filter-select{background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:.38rem .7rem;color:#fff;font-size:.8rem;outline:none;cursor:pointer}
+.filter-select option{background:#1a1a24}
+.filter-range-wrap{display:flex;align-items:center;gap:.5rem;font-size:.8rem}
+.filter-range{accent-color:var(--gold);width:90px}
+.filter-val{color:var(--gold);font-weight:600;font-size:.78rem;min-width:52px}
+.filter-clear{background:none;border:1px solid var(--border);color:var(--muted);font-size:.74rem;padding:.3rem .7rem;border-radius:7px;cursor:pointer;margin-left:auto;transition:all .2s}
+.filter-clear:hover{border-color:var(--red);color:var(--red)}
+.tabs{display:flex;gap:.4rem;margin-bottom:1.3rem;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.tab{background:none;border:none;color:var(--muted);font-size:.88rem;padding:.6rem 1rem;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .2s}
+.tab.active{color:var(--gold);border-bottom-color:var(--gold)}
+
+/* FORMS */
+.form-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:2rem;max-width:620px;margin:0 auto}
+.form-card h2{font-size:1.3rem;font-weight:700;margin-bottom:.3rem}
+.form-card .sub{color:var(--muted);font-size:.85rem;margin-bottom:1.6rem}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;margin-bottom:.9rem}
+.fg{display:flex;flex-direction:column;gap:.35rem}
+.fg.full{grid-column:1/-1}
+label{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+input[type=text],input[type=email],input[type=tel],input[type=number],input[type=password],input[type=date],select,textarea{background:#0d0d14;border:1px solid var(--border);border-radius:9px;padding:.62rem .9rem;color:#fff;font-size:.86rem;outline:none;transition:border .2s;width:100%;font-family:inherit;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+select option{background:#0d0d14}
+.err-msg{color:var(--red);font-size:.75rem;display:none}
+.field-err input,.field-err select,.field-err textarea,.field-err .pw-wrap input{border-color:var(--red)!important}
+.field-err .err-msg{display:block}
+.check-group{display:flex;flex-wrap:wrap;gap:.45rem}
+.chk{display:flex;align-items:center;gap:.35rem;background:#0d0d14;border:1px solid var(--border);border-radius:7px;padding:.35rem .7rem;cursor:pointer;font-size:.8rem;transition:all .2s}
+.chk input{accent-color:var(--gold)}
+.chk:has(input:checked){border-color:var(--gold);color:var(--gold)}
+.valor-toggle{display:flex;gap:.4rem;margin-bottom:.7rem}
+.vtog{flex:1;background:#0d0d14;border:1px solid var(--border);border-radius:9px;padding:.58rem;text-align:center;cursor:pointer;font-size:.8rem;transition:all .2s}
+.vtog.active{border-color:var(--gold);color:var(--gold);background:rgba(201,168,76,.07)}
+.valor-fields{display:none}.valor-fields.show{display:block}
+.input-prefix{position:relative}
+.input-prefix span{position:absolute;left:.9rem;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.85rem;pointer-events:none}
+.input-prefix input{padding-left:2rem}
+.fixed-note{font-size:.72rem;color:var(--muted);margin-top:.35rem}
+.emp-tabs{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.7rem}
+.emp-tab{background:#0d0d14;border:1px solid var(--border);border-radius:7px;padding:.35rem .75rem;font-size:.75rem;color:var(--muted);cursor:pointer;transition:all .2s}
+.emp-tab.active{border-color:var(--gold);color:var(--gold);background:rgba(201,168,76,.07)}
+.emp-field{display:none}.emp-field.show{display:block}
+.btn-submit{background:var(--gold);color:#0a0a0f;border:none;padding:.82rem 2rem;border-radius:11px;font-weight:700;font-size:.95rem;cursor:pointer;width:100%;margin-top:1.3rem;transition:all .2s}
+.btn-submit:hover{background:var(--gold-light);transform:translateY(-1px)}
+.pw-wrap{position:relative}
+.pw-wrap input{padding-right:2.6rem}
+.pw-toggle{position:absolute;right:.75rem;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);cursor:pointer;font-size:.88rem;padding:.18rem}
+.pw-strength{height:3px;border-radius:2px;margin-top:.35rem;transition:all .3s;background:var(--border)}
+.pw-hint{font-size:.7rem;color:var(--muted);margin-top:.25rem}
+.step-screen{display:none;flex-direction:column;align-items:center;padding:2.5rem 1.5rem}
+.step-screen.show{display:flex}
+.step-icon{width:62px;height:62px;border-radius:50%;background:rgba(201,168,76,.12);border:1px solid rgba(201,168,76,.3);display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin-bottom:1.2rem}
+.step-screen h2{font-size:1.3rem;font-weight:700;margin-bottom:.4rem;text-align:center}
+.step-screen p{color:var(--muted);font-size:.86rem;text-align:center;max-width:360px;margin-bottom:1.6rem;line-height:1.6}
+.pw-form{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:1.8rem;width:100%;max-width:400px}
+.pw-form .fg{margin-bottom:.9rem}
+.success-screen{display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:3.5rem 2rem}
+.success-screen.show{display:flex}
+.success-icon{width:80px;height:80px;border-radius:50%;background:rgba(201,168,76,.15);border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:2.2rem;margin-bottom:1.6rem;animation:pop .4s ease}
+@keyframes pop{0%{transform:scale(0)}80%{transform:scale(1.1)}100%{transform:scale(1)}}
+.success-screen h2{font-size:1.6rem;font-weight:800;margin-bottom:.7rem}
+.success-screen h2 span{color:var(--gold)}
+.success-screen p{color:var(--muted);max-width:360px;line-height:1.6;margin-bottom:1.6rem}
+.preview-card{background:var(--card2);border:1px solid rgba(201,168,76,.3);border-radius:14px;padding:1rem 1.3rem;display:flex;align-items:center;gap:.9rem;margin-bottom:1.6rem;min-width:280px}
+
+/* TYPE SELECTOR (Prestador/Contratante) */
+.type-selector{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem}
+.type-card{background:#0d0d14;border:2px solid var(--border);border-radius:14px;padding:1.5rem 1rem;text-align:center;cursor:pointer;transition:all .2s}
+.type-card:hover{border-color:var(--gold)}
+.type-card.selected{border-color:var(--gold);background:rgba(201,168,76,.07)}
+.type-card .tc-icon{font-size:2.2rem;margin-bottom:.6rem}
+.type-card strong{display:block;font-size:.95rem;font-weight:700;margin-bottom:.3rem}
+.type-card span{font-size:.76rem;color:var(--muted);line-height:1.4}
+
+/* MEMBER */
+.member-area{max-width:920px;margin:0 auto;padding:2rem}
+.member-tabs{display:flex;gap:.4rem;border-bottom:1px solid var(--border);margin-bottom:1.5rem;flex-wrap:wrap}
+.mtab{background:none;border:none;color:var(--muted);font-size:.85rem;padding:.6rem 1rem;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .2s}
+.mtab.active{color:var(--gold);border-bottom-color:var(--gold)}
+.mtab-panel{display:none}.mtab-panel.active{display:block}
+.member-header{display:flex;align-items:center;gap:1.3rem;margin-bottom:1.5rem;padding-bottom:1.3rem;border-bottom:1px solid var(--border)}
+.member-av{width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:700;flex-shrink:0;cursor:pointer}
+.member-header h2{font-size:1.3rem;font-weight:800}
+.role-badge{display:inline-block;background:rgba(201,168,76,.12);border:1px solid rgba(201,168,76,.3);color:var(--gold);font-size:.76rem;padding:.22rem .65rem;border-radius:20px;margin:.25rem 0}
+.client-badge{background:rgba(76,142,201,.12);border:1px solid rgba(76,142,201,.3);color:var(--blue)}
+.stat-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.3rem}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:1rem;text-align:center}
+.stat-card .n{font-size:1.45rem;font-weight:800;color:var(--gold)}
+.stat-card .l{font-size:.72rem;color:var(--muted);margin-top:.25rem}
+.member-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin-bottom:1.3rem}
+.info-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.3rem}
+.info-card h4{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:.85rem}
+.info-row{display:flex;justify-content:space-between;align-items:center;padding:.42rem 0;border-bottom:1px solid var(--border);font-size:.83rem}
+.info-row:last-child{border-bottom:none}
+.info-row .lbl{color:var(--muted)}
+.info-row .val{color:#fff;font-weight:500;text-align:right;max-width:55%}
+.tags-display{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.4rem}
+.member-actions{display:flex;gap:.8rem;flex-wrap:wrap}
+.btn-edit{background:var(--card2);color:#fff;border:1px solid var(--border);padding:.62rem 1.3rem;border-radius:9px;font-size:.85rem;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-edit:hover{border-color:var(--gold);color:var(--gold)}
+.btn-logout{background:transparent;color:var(--muted);border:1px solid var(--border);padding:.62rem 1.3rem;border-radius:9px;font-size:.85rem;cursor:pointer;transition:all .2s}
+.btn-logout:hover{border-color:var(--red);color:var(--red)}
+.verified-badge{display:inline-flex;align-items:center;gap:.35rem;background:rgba(76,201,122,.1);border:1px solid rgba(76,201,122,.3);color:var(--green);font-size:.74rem;padding:.25rem .65rem;border-radius:20px}
+.activity-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.3rem;margin-bottom:1.2rem}
+.activity-card h4{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:1rem}
+.bar-chart{display:flex;align-items:flex-end;gap:.4rem;height:60px}
+.bar-col{display:flex;flex-direction:column;align-items:center;gap:.3rem;flex:1}
+.bar-fill{width:100%;border-radius:4px 4px 0 0;background:rgba(201,168,76,.22)}
+.bar-fill.hi{background:var(--gold)}
+.bar-label{font-size:.62rem;color:var(--muted)}
+.avail-toggle{display:flex;align-items:center;gap:.8rem;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:.7rem 1rem;margin-bottom:1.2rem}
+.avail-toggle span{font-size:.85rem}
+.toggle-sw{position:relative;width:40px;height:22px;cursor:pointer}
+.toggle-sw input{opacity:0;width:0;height:0}
+.toggle-track{position:absolute;inset:0;background:var(--border);border-radius:11px;transition:background .2s}
+.toggle-knob{position:absolute;top:3px;left:3px;width:16px;height:16px;background:#fff;border-radius:50%;transition:transform .2s}
+.toggle-sw input:checked~.toggle-track{background:var(--green)}
+.toggle-sw input:checked~.toggle-knob{transform:translateX(18px)}
+
+/* AGENDA */
+.agenda-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:.4rem;margin-top:.8rem}
+.agenda-day{background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:.5rem .3rem;text-align:center;cursor:pointer;transition:all .2s;font-size:.75rem}
+.agenda-day.avail{border-color:var(--green);background:rgba(76,201,122,.08);color:var(--green)}
+.agenda-day.busy{border-color:var(--red);background:rgba(226,75,74,.08);color:var(--red)}
+.agenda-day:hover{border-color:var(--gold)}
+.agenda-legend{display:flex;gap:1rem;margin-top:.8rem;font-size:.74rem;color:var(--muted)}
+.agenda-legend span{display:flex;align-items:center;gap:.35rem}
+.leg-dot{width:8px;height:8px;border-radius:50%}
+
+/* SERVIÇOS / JOBS */
+.job-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.1rem;margin-bottom:.8rem}
+.job-card h5{font-size:.9rem;font-weight:600;margin-bottom:.3rem}
+.job-meta{display:flex;gap:.8rem;font-size:.74rem;color:var(--muted);flex-wrap:wrap;margin-bottom:.6rem}
+.job-status{display:inline-block;font-size:.7rem;padding:.2rem .6rem;border-radius:20px;font-weight:600}
+.status-agendado{background:rgba(76,142,201,.15);color:var(--blue);border:1px solid rgba(76,142,201,.3)}
+.status-concluido{background:rgba(76,201,122,.15);color:var(--green);border:1px solid rgba(76,201,122,.3)}
+.status-pendente{background:rgba(201,168,76,.15);color:var(--gold);border:1px solid rgba(201,168,76,.3)}
+.status-avaliado{background:rgba(128,128,128,.15);color:var(--muted);border:1px solid var(--border)}
+
+/* CHAT */
+.chat-wrap{display:flex;gap:1rem;height:420px}
+.chat-list{width:200px;flex-shrink:0;background:var(--card);border:1px solid var(--border);border-radius:12px;overflow-y:auto}
+.chat-item{padding:.8rem 1rem;border-bottom:1px solid var(--border);cursor:pointer;transition:background .2s;font-size:.83rem}
+.chat-item:hover,.chat-item.active{background:var(--card2)}
+.chat-item .cn{font-weight:600;margin-bottom:.2rem}
+.chat-item .cp{font-size:.72rem;color:var(--muted)}
+.chat-main{flex:1;background:var(--card);border:1px solid var(--border);border-radius:12px;display:flex;flex-direction:column}
+.chat-header{padding:.8rem 1rem;border-bottom:1px solid var(--border);font-size:.88rem;font-weight:600}
+.chat-messages{flex:1;padding:1rem;overflow-y:auto;display:flex;flex-direction:column;gap:.6rem}
+.msg{max-width:75%;padding:.55rem .85rem;border-radius:10px;font-size:.83rem;line-height:1.5}
+.msg.out{background:rgba(201,168,76,.15);border:1px solid rgba(201,168,76,.2);align-self:flex-end;color:#fff}
+.msg.in{background:var(--card2);border:1px solid var(--border);align-self:flex-start;color:var(--muted)}
+.msg-time{font-size:.64rem;color:var(--muted);margin-top:.2rem;text-align:right}
+.chat-input{padding:.7rem;border-top:1px solid var(--border);display:flex;gap:.5rem}
+.chat-input input{flex:1;background:#0d0d14;border:1px solid var(--border);border-radius:8px;padding:.5rem .8rem;color:#fff;font-size:.83rem;outline:none}
+.chat-input input:focus{border-color:var(--gold)}
+.chat-send{background:var(--gold);color:#0a0a0f;border:none;padding:.5rem .9rem;border-radius:8px;font-weight:700;font-size:.8rem;cursor:pointer}
+
+/* MODAL */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:200;align-items:center;justify-content:center;padding:1rem}
+.overlay.show{display:flex}
+.modal{background:#13131a;border:1px solid var(--border);border-radius:18px;width:100%;max-width:560px;max-height:92vh;overflow-y:auto}
+.modal-header{padding:1.3rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.modal-header h2{font-size:1.1rem;font-weight:700}
+.close-btn{background:none;border:none;color:var(--muted);font-size:1.4rem;cursor:pointer}
+.modal-body{padding:1.3rem}
+.modal-pro-top{display:flex;gap:1rem;align-items:center;margin-bottom:1.2rem}
+.modal-avatar{width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:700}
+.modal-section{margin-bottom:1rem}
+.modal-section h4{font-size:.76rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:.6rem}
+.modal-footer{padding:1rem 1.3rem;border-top:1px solid var(--border);display:flex;gap:.7rem}
+.modal-footer .btn-gold{flex:1;padding:.68rem}
+.btn-gold{background:var(--gold);color:#0a0a0f;border:none;padding:.75rem 1.8rem;border-radius:9px;font-weight:700;font-size:.9rem;cursor:pointer;transition:all .2s}
+.btn-gold:hover{background:var(--gold-light)}
+.btn-ghost{background:transparent;color:#fff;border:1px solid var(--border);padding:.75rem 1.8rem;border-radius:9px;font-weight:600;font-size:.9rem;cursor:pointer;transition:all .2s}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold)}
+
+/* MINI CALENDÁRIO */
+.mini-cal{background:#0d0d14;border:1px solid var(--border);border-radius:12px;padding:1rem;margin-top:.7rem}
+.mini-cal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem;font-size:.85rem;font-weight:600}
+.mini-cal-nav{background:none;border:1px solid var(--border);color:var(--muted);width:26px;height:26px;border-radius:50%;cursor:pointer;font-size:.9rem;display:flex;align-items:center;justify-content:center}
+.mini-cal-nav:hover{border-color:var(--gold);color:var(--gold)}
+.mini-cal-days{display:grid;grid-template-columns:repeat(7,1fr);gap:.3rem;text-align:center}
+.cal-dow{font-size:.65rem;color:var(--muted);padding:.2rem 0}
+.cal-day{font-size:.78rem;padding:.3rem .1rem;border-radius:6px;cursor:pointer;border:1px solid transparent;transition:all .15s}
+.cal-day:hover{border-color:var(--gold);color:var(--gold)}
+.cal-day.selected{background:var(--gold);color:#0a0a0f;font-weight:700;border-color:var(--gold)}
+.cal-day.today{border-color:var(--muted)}
+.cal-day.past{color:var(--border);cursor:default}
+.cal-day.empty{cursor:default}
+.selected-dates{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.6rem;min-height:28px}
+.date-tag{background:rgba(201,168,76,.15);border:1px solid rgba(201,168,76,.3);color:var(--gold);font-size:.72rem;padding:.2rem .6rem;border-radius:20px;cursor:pointer}
+.date-tag:hover{background:rgba(226,75,74,.15);border-color:var(--red);color:var(--red)}
+
+/* PAGAMENTO */
+.pay-steps{display:flex;gap:.5rem;margin-bottom:1.5rem}
+.pay-step{flex:1;text-align:center;font-size:.7rem;color:var(--muted);padding:.5rem;border-radius:8px;border:1px solid var(--border)}
+.pay-step.active{border-color:var(--gold);color:var(--gold);background:rgba(201,168,76,.07)}
+.pay-step.done{border-color:var(--green);color:var(--green)}
+.pay-box{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:1.1rem;margin-bottom:1rem}
+.pay-box h5{font-size:.82rem;font-weight:600;margin-bottom:.8rem;color:var(--gold)}
+.pay-row{display:flex;justify-content:space-between;font-size:.82rem;padding:.3rem 0}
+.pay-row .pl{color:var(--muted)}
+.pay-row .pv{font-weight:600}
+.pay-row .pv.red{color:var(--red)}
+.pay-row .pv.green{color:var(--green)}
+.pay-divider{border:none;border-top:1px solid var(--border);margin:.5rem 0}
+.pay-methods{display:flex;gap:.5rem;margin:.8rem 0}
+.pay-method{flex:1;background:#0d0d14;border:1px solid var(--border);border-radius:9px;padding:.6rem;text-align:center;cursor:pointer;font-size:.8rem;transition:all .2s}
+.pay-method.active{border-color:var(--gold);color:var(--gold)}
+.pix-code{background:#0d0d14;border:1px solid var(--border);border-radius:8px;padding:.7rem 1rem;font-family:monospace;font-size:.72rem;color:var(--gold);text-align:center;letter-spacing:1px;margin:.6rem 0;word-break:break-all}
+.offer-badge{display:inline-block;background:rgba(76,201,122,.12);border:1px solid rgba(76,201,122,.3);color:var(--green);font-size:.7rem;padding:.2rem .6rem;border-radius:20px;margin-left:.5rem}
+
+/* AVALIAÇÃO */
+.rating-stars{display:flex;gap:.4rem;margin:.5rem 0 1rem}
+.rstar{font-size:1.8rem;cursor:pointer;color:var(--border);transition:color .15s}
+.rstar.lit{color:#f0d080}
+.reviews-list{margin-top:.8rem}
+.review-item{padding:.7rem 0;border-bottom:1px solid var(--border)}
+.review-item:last-child{border-bottom:none}
+.review-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:.25rem}
+.review-author{font-size:.82rem;font-weight:600}
+.review-date{font-size:.7rem;color:var(--muted)}
+.review-stars{color:#f0d080;font-size:.76rem}
+.review-text{font-size:.8rem;color:var(--muted);line-height:1.5;margin-top:.25rem}
+
+/* AUTH */
+.auth-wrap{display:flex;align-items:center;justify-content:center;min-height:65vh;padding:2rem}
+.auth-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:2.2rem;width:100%;max-width:420px}
+.auth-card h2{font-size:1.3rem;font-weight:700;margin-bottom:.35rem}
+.auth-card .sub{color:var(--muted);font-size:.84rem;margin-bottom:1.7rem}
+.auth-link{color:var(--gold);cursor:pointer;text-decoration:underline;font-size:.84rem;background:none;border:none}
+.alert{padding:.65rem .9rem;border-radius:8px;font-size:.82rem;margin-bottom:.9rem;display:none}
+.alert.show{display:block}
+.alert-err{background:rgba(226,75,74,.1);border:1px solid rgba(226,75,74,.3);color:var(--red)}
+.alert-ok{background:rgba(76,201,122,.1);border:1px solid rgba(76,201,122,.3);color:var(--green)}
+
+footer{border-top:1px solid var(--border);padding:1.5rem 2rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+footer p{color:var(--muted);font-size:.76rem}
+
+@media(max-width:700px){
+  nav{padding:.8rem 1rem}
+  .hero-wrap{grid-template-columns:1fr;padding:1.5rem 1rem;gap:1.5rem}
+  .hero-right{display:flex;justify-content:center}
+  .carousel-wrap{width:100%;max-width:340px;height:240px}
+  .hero-left h1{font-size:1.7rem}
+  .stats-bar{gap:.5rem;padding:.9rem 1rem}
+  .stat-item{padding:0 .8rem}
+  .stat-div{display:none}
+  .how-grid{grid-template-columns:1fr 1fr}
+  .member-grid,.form-grid{grid-template-columns:1fr}
+  .stat-cards{grid-template-columns:1fr 1fr}
+  section{padding:1.3rem 1rem}
+  .cta-banner{flex-direction:column;text-align:center;margin:1rem;padding:1.3rem}
+  .filter-bar{gap:.5rem}
+  .pros-grid{grid-template-columns:1fr}
+  .chat-wrap{flex-direction:column;height:auto}
+  .chat-list{width:100%;height:120px}
+  .chat-main{height:300px}
+  .type-selector{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo" onclick="showPage('home')">Dex<span>Job</span></div>
+  <div class="nav-right" id="nav-right"></div>
+</nav>
+
+<!-- HOME -->
+<div class="page active" id="page-home">
+  <div class="hero-wrap">
+    <div class="hero-left">
+      <div class="hero-badge">✦ Plataforma #1 para serviços domésticos</div>
+      <h1>Encontre o profissional <span>certo</span> para sua casa</h1>
+      <p>Diaristas, pedreiros, eletricistas e muito mais.<br/>Profissionais verificados, perto de você.</p>
+      <div class="hero-search">
+        <select id="hs-tipo"><option value="">Tipo de serviço</option><option>Diarista</option><option>Faxineira</option><option>Eletricista</option><option>Encanador</option><option>Pedreiro</option><option>Pintor</option><option>Jardineiro</option><option>Cozinheiro</option><option>Pet Sitter</option></select>
+        <input type="text" id="hs-local" placeholder="Cidade, bairro ou CEP..."/>
+        <button onclick="doHeroSearch()" class="hs-btn">Buscar</button>
+      </div>
+      <div class="hero-trust"><span>✔ Gratuito para clientes</span><span>✔ Perfis verificados</span><span>✔ Pagamento seguro</span></div>
+    </div>
+    <div class="hero-right">
+      <div class="carousel-wrap">
+        <div class="carousel-track" id="carousel-track"></div>
+        <div class="carousel-dots" id="carousel-dots"></div>
+        <button class="car-prev" onclick="carMove(-1)">‹</button>
+        <button class="car-next" onclick="carMove(1)">›</button>
+      </div>
+    </div>
+  </div>
+  <div class="stats-bar">
+    <div class="stat-item"><div class="stat-n" id="stat-pros">6</div><div class="stat-l">Profissionais</div></div>
+    <div class="stat-div"></div>
+    <div class="stat-item"><div class="stat-n">12.400+</div><div class="stat-l">Serviços realizados</div></div>
+    <div class="stat-div"></div>
+    <div class="stat-item"><div class="stat-n">4.9★</div><div class="stat-l">Avaliação média</div></div>
+    <div class="stat-div"></div>
+    <div class="stat-item"><div class="stat-n">47</div><div class="stat-l">Cidades atendidas</div></div>
+    <div class="stat-div"></div>
+    <div class="stat-item"><div class="stat-n">98%</div><div class="stat-l">Satisfação</div></div>
+  </div>
+  <section>
+    <div class="section-header"><div class="section-title">Categorias <span>populares</span></div></div>
+    <div class="categories">
+      <div class="cat" onclick="filterAndGo('Diarista')"><span class="cat-em">🧹</span>Diarista</div>
+      <div class="cat" onclick="filterAndGo('Eletricista')"><span class="cat-em">⚡</span>Eletricista</div>
+      <div class="cat" onclick="filterAndGo('Encanador')"><span class="cat-em">🔧</span>Encanador</div>
+      <div class="cat" onclick="filterAndGo('Pedreiro')"><span class="cat-em">🏗️</span>Pedreiro</div>
+      <div class="cat" onclick="filterAndGo('Pintor')"><span class="cat-em">🎨</span>Pintor</div>
+      <div class="cat" onclick="filterAndGo('Jardineiro')"><span class="cat-em">🌿</span>Jardineiro</div>
+      <div class="cat" onclick="filterAndGo('Pet Sitter')"><span class="cat-em">🐕</span>Pet Sitter</div>
+      <div class="cat" onclick="filterAndGo('Cozinheiro')"><span class="cat-em">🍳</span>Cozinheiro</div>
+      <div class="cat" onclick="showPage('pros')"><span class="cat-em">🪟</span>Vidraceiro</div>
+      <div class="cat" onclick="showPage('pros')"><span class="cat-em">🧰</span>Marceneiro</div>
+      <div class="cat" onclick="showPage('pros')"><span class="cat-em">❄️</span>Ar-condicionado</div>
+      <div class="cat" onclick="showPage('pros')"><span class="cat-em">👩‍⚕️</span>Cuidador</div>
+    </div>
+  </section>
+  <section class="how-section">
+    <div class="section-header"><div class="section-title">Como <span>funciona</span></div></div>
+    <div class="how-grid">
+      <div class="how-card"><div class="how-num">1</div><div class="how-icon">🔍</div><strong>Busque</strong><p>Escolha a categoria e sua localização.</p></div>
+      <div class="how-card"><div class="how-num">2</div><div class="how-icon">👤</div><strong>Escolha</strong><p>Veja perfis, avaliações e preços.</p></div>
+      <div class="how-card"><div class="how-num">3</div><div class="how-icon">💳</div><strong>Pague</strong><p>Pagamento seguro pela plataforma.</p></div>
+      <div class="how-card"><div class="how-num">4</div><div class="how-icon">⭐</div><strong>Avalie</strong><p>Avaliação mútua após o serviço.</p></div>
+    </div>
+  </section>
+  <section>
+    <div class="section-header">
+      <div class="section-title">Em <span>destaque</span></div>
+      <button class="see-all" onclick="showPage('pros')">Ver todos →</button>
+    </div>
+    <div class="pros-grid" id="home-pros"></div>
+  </section>
+  <div class="cta-banner">
+    <div class="cta-text"><h2>Você é profissional?</h2><p>Cadastre-se grátis — taxa de oferta 4,5% no 1º mês.</p></div>
+    <button class="btn-gold" onclick="showPage('cadastro')">Criar meu perfil grátis ✦</button>
+  </div>
+</div>
+
+<!-- PROFISSIONAIS -->
+<div class="page" id="page-pros">
+  <section>
+    <div class="filter-bar">
+      <label>Categoria</label>
+      <select class="filter-select" id="f-cat" onchange="applyFilters()"><option value="">Todas</option><option>Diarista</option><option>Faxineira</option><option>Eletricista</option><option>Encanador</option><option>Pedreiro</option><option>Pintor</option><option>Jardineiro</option><option>Cozinheiro</option><option>Pet Sitter</option></select>
+      <label>Avaliação</label>
+      <select class="filter-select" id="f-rating" onchange="applyFilters()"><option value="0">Qualquer</option><option value="4">4★+</option><option value="4.5">4.5★+</option><option value="5">5★</option></select>
+      <label>Disponível</label>
+      <select class="filter-select" id="f-avail" onchange="applyFilters()"><option value="">Todos</option><option value="1">Disponível agora</option></select>
+      <label>Preço máx.</label>
+      <div class="filter-range-wrap">
+        <input type="range" class="filter-range" id="f-price" min="0" max="500" value="500" step="10" oninput="updatePriceLabel();applyFilters()"/>
+        <span class="filter-val" id="f-price-val">Qualquer</span>
+      </div>
+      <label>Ordenar</label>
+      <select class="filter-select" id="f-sort" onchange="applyFilters()"><option value="rating">Melhor avaliação</option><option value="price_asc">Menor preço</option><option value="price_desc">Maior preço</option><option value="jobs">Mais experiente</option></select>
+      <button class="filter-clear" onclick="clearFilters()">✕ Limpar</button>
+    </div>
+    <div class="tabs" id="tabs-row"></div>
+    <div class="pros-grid" id="all-pros"></div>
+    <p id="no-results" style="display:none;color:var(--muted);text-align:center;padding:2rem">Nenhum profissional encontrado.</p>
+  </section>
+</div>
+
+<!-- CADASTRO -->
+<div class="page" id="page-cadastro">
+  <section>
+    <!-- escolha tipo -->
+    <div id="cad-type-screen" style="max-width:560px;margin:0 auto">
+      <div class="form-card">
+        <h2>Criar sua conta</h2>
+        <p class="sub">Escolha como você vai usar a DexJob:</p>
+        <div class="type-selector">
+          <div class="type-card" id="tc-prestador" onclick="selectCadType('prestador')">
+            <div class="tc-icon">🧹</div>
+            <strong>Sou Prestador</strong>
+            <span>Quero oferecer meus serviços e receber clientes</span>
+          </div>
+          <div class="type-card" id="tc-contratante" onclick="selectCadType('contratante')">
+            <div class="tc-icon">🏠</div>
+            <strong>Sou Contratante</strong>
+            <span>Quero encontrar e contratar profissionais</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- form prestador -->
+    <div id="form-prestador" style="display:none">
+      <div class="form-card">
+        <h2>Perfil Profissional</h2>
+        <p class="sub">Cadastre-se gratuitamente. Taxa de oferta <strong style="color:var(--gold)">4,5%</strong> no 1º mês, depois 7,5%.</p>
+        <div class="form-grid">
+          <div class="fg" id="fg-nome"><label>Nome completo *</label><input type="text" id="f-nome" placeholder="Maria da Silva"/><span class="err-msg">Preencha seu nome</span></div>
+          <div class="fg" id="fg-tel"><label>WhatsApp *</label><input type="tel" id="f-tel" placeholder="(84) 99999-0000"/><span class="err-msg">Informe seu telefone</span></div>
+          <div class="fg" id="fg-cpf"><label>CPF *</label><input type="text" id="f-cpf" placeholder="000.000.000-00"/><span class="err-msg">Informe seu CPF</span></div>
+          <div class="fg" id="fg-cidade"><label>Cidade / Bairro *</label><input type="text" id="f-cidade" placeholder="Natal, RN – Tirol"/><span class="err-msg">Informe sua cidade</span></div>
+          <div class="fg full" id="fg-email"><label>E-mail * (login)</label><input type="email" id="f-email" placeholder="maria@email.com"/><span class="err-msg">E-mail inválido</span></div>
+          <div class="fg" id="fg-role"><label>Profissão *</label>
+            <select id="f-role" onchange="onRoleChange()"><option value="">Selecione...</option><option>Diarista</option><option>Faxineira</option><option>Eletricista</option><option>Encanador</option><option>Pedreiro</option><option>Pintor</option><option>Jardineiro</option><option>Cozinheiro</option><option>Pet Sitter</option></select>
+            <span class="err-msg">Selecione sua profissão</span>
+          </div>
+          <div class="fg full">
+            <label>Modelo de cobrança *</label>
+            <div class="valor-toggle">
+              <div class="vtog active" id="vtog-hora" onclick="setValorMode('hora')">⏱ Por hora</div>
+              <div class="vtog" id="vtog-fixo" onclick="setValorMode('fixo')">📦 Valor fixo por empreitada</div>
+            </div>
+            <div class="valor-fields show" id="vf-hora">
+              <div class="input-prefix"><span>R$</span><input type="number" id="f-hora" placeholder="0,00" min="1"/></div>
+              <div class="fixed-note">Valor por hora trabalhada.</div>
+            </div>
+            <div class="valor-fields" id="vf-fixo"><div id="emp-area"></div></div>
+          </div>
+          <div class="fg full" id="fg-bio"><label>Sobre você *</label><textarea rows="3" id="f-bio" placeholder="Conte sua experiência..."></textarea><span class="err-msg">Escreva uma breve descrição</span></div>
+          <div class="fg full" id="skills-wrap" style="display:none"><label>Habilidades</label><div class="check-group" id="skills-group"></div></div>
+        </div>
+        <button class="btn-submit" onclick="submitPrestador()">Continuar e criar senha ✦</button>
+        <p style="text-align:center;font-size:.8rem;color:var(--muted);margin-top:.8rem"><button class="auth-link" onclick="selectCadType(null)">← Voltar</button></p>
+      </div>
+    </div>
+
+    <!-- form contratante -->
+    <div id="form-contratante" style="display:none">
+      <div class="form-card">
+        <h2>Conta de Contratante</h2>
+        <p class="sub">Crie sua conta para contratar profissionais com segurança.</p>
+        <div class="form-grid">
+          <div class="fg" id="cg-nome"><label>Nome completo *</label><input type="text" id="c-nome" placeholder="João da Silva"/><span class="err-msg">Preencha seu nome</span></div>
+          <div class="fg" id="cg-cpf"><label>CPF *</label><input type="text" id="c-cpf" placeholder="000.000.000-00"/><span class="err-msg">Informe seu CPF</span></div>
+          <div class="fg full" id="cg-email"><label>E-mail * (login)</label><input type="email" id="c-email" placeholder="joao@email.com"/><span class="err-msg">E-mail inválido</span></div>
+          <div class="fg" id="cg-tel"><label>Telefone *</label><input type="tel" id="c-tel" placeholder="(84) 99999-0000"/><span class="err-msg">Informe seu telefone</span></div>
+          <div class="fg" id="cg-cep"><label>CEP *</label><input type="text" id="c-cep" placeholder="59000-000"/><span class="err-msg">Informe seu CEP</span></div>
+          <div class="fg" id="cg-cidade"><label>Cidade / Bairro *</label><input type="text" id="c-cidade" placeholder="Natal, RN – Tirol"/><span class="err-msg">Informe sua cidade</span></div>
+          <div class="fg full" id="cg-end"><label>Endereço completo *</label><input type="text" id="c-end" placeholder="Rua das Flores, 123, Apto 4"/><span class="err-msg">Informe seu endereço</span></div>
+        </div>
+        <button class="btn-submit" onclick="submitContratante()">Continuar e criar senha ✦</button>
+        <p style="text-align:center;font-size:.8rem;color:var(--muted);margin-top:.8rem"><button class="auth-link" onclick="selectCadType(null)">← Voltar</button></p>
+      </div>
+    </div>
+
+    <!-- senha step -->
+    <div class="step-screen" id="step-senha">
+      <div class="step-icon">🔐</div>
+      <h2>Crie sua senha</h2>
+      <p>Login: <strong id="senha-email-display" style="color:var(--gold)"></strong></p>
+      <div class="pw-form">
+        <div class="fg" id="fg-pw1"><label>Nova senha *</label><div class="pw-wrap"><input type="password" id="f-pw1" placeholder="Mínimo 6 caracteres" oninput="checkPwStrength()"/><button class="pw-toggle" onclick="togglePw('f-pw1',this)">👁</button></div><div class="pw-strength" id="pw-bar"></div><div class="pw-hint" id="pw-hint">Digite sua senha</div><span class="err-msg">Mínimo 6 caracteres</span></div>
+        <div class="fg" id="fg-pw2"><label>Confirmar senha *</label><div class="pw-wrap"><input type="password" id="f-pw2" placeholder="Repita a senha"/><button class="pw-toggle" onclick="togglePw('f-pw2',this)">👁</button></div><span class="err-msg">Senhas diferentes</span></div>
+        <button class="btn-submit" onclick="submitSenha()">Criar conta e acessar ✦</button>
+      </div>
+    </div>
+    <div class="success-screen" id="success-screen">
+      <div class="success-icon">✦</div>
+      <h2>Conta criada com <span>sucesso!</span></h2>
+      <p id="success-msg"></p>
+      <div class="preview-card" id="success-preview"></div>
+    </div>
+  </section>
+</div>
+
+<!-- LOGIN -->
+<div class="page" id="page-login">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <h2>Entrar na sua conta</h2>
+      <p class="sub">Prestador ou contratante — mesmo login.</p>
+      <div class="alert alert-err" id="login-err">E-mail ou senha incorretos.</div>
+      <div class="fg" style="margin-bottom:.9rem"><label>E-mail</label><input type="email" id="l-email" placeholder="email@exemplo.com"/></div>
+      <div class="fg" style="margin-bottom:.5rem"><label>Senha</label><div class="pw-wrap"><input type="password" id="l-pw" placeholder="Sua senha"/><button class="pw-toggle" onclick="togglePw('l-pw',this)">👁</button></div></div>
+      <p style="text-align:right;margin-bottom:1.1rem"><button class="auth-link" onclick="showPage('recuperar')">Esqueci minha senha</button></p>
+      <button class="btn-submit" onclick="doLogin()">Entrar</button>
+      <p style="text-align:center;font-size:.84rem;color:var(--muted);margin-top:1rem">Não tem conta? <button class="auth-link" onclick="showPage('cadastro')">Cadastre-se grátis</button></p>
+    </div>
+  </div>
+</div>
+
+<!-- RECUPERAR -->
+<div class="page" id="page-recuperar">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <h2>Recuperar senha</h2>
+      <p class="sub">Informe seu e-mail cadastrado.</p>
+      <div class="alert alert-err" id="rec-err">E-mail não encontrado.</div>
+      <div class="alert alert-ok" id="rec-ok">✔ Instruções enviadas! (simulação)</div>
+      <div class="fg" style="margin-bottom:1.2rem"><label>E-mail</label><input type="email" id="rec-email" placeholder="email@exemplo.com"/></div>
+      <button class="btn-submit" onclick="doRecuperar()">Enviar instruções</button>
+      <p style="text-align:center;font-size:.84rem;color:var(--muted);margin-top:1rem"><button class="auth-link" onclick="showPage('login')">← Voltar ao login</button></p>
+    </div>
+  </div>
+</div>
+
+<!-- ÁREA MEMBRO (prestador) -->
+<div class="page" id="page-membro">
+  <div class="member-area">
+    <div class="member-header">
+      <div class="member-av" id="m-avatar"></div>
+      <div>
+        <div class="verified-badge">✔ Perfil verificado</div>
+        <h2 id="m-name" style="margin-top:.3rem"></h2>
+        <div class="role-badge" id="m-role-badge"></div>
+        <p id="m-loc" style="font-size:.82rem;color:var(--muted)"></p>
+      </div>
+    </div>
+    <div class="member-tabs">
+      <button class="mtab active" onclick="switchMTab('visao')">📊 Visão Geral</button>
+      <button class="mtab" onclick="switchMTab('servicos')">🛠 Serviços</button>
+      <button class="mtab" onclick="switchMTab('agenda')">📅 Agenda</button>
+      <button class="mtab" onclick="switchMTab('chat')">💬 Mensagens</button>
+      <button class="mtab" onclick="switchMTab('financeiro')">💰 Financeiro</button>
+      <button class="mtab" onclick="switchMTab('perfil')">✏ Editar Perfil</button>
+    </div>
+    <div class="mtab-panel active" id="mtab-visao">
+      <div class="avail-toggle">
+        <span>Disponibilidade:</span>
+        <label class="toggle-sw"><input type="checkbox" id="avail-check" onchange="toggleAvail()" checked/><div class="toggle-track"></div><div class="toggle-knob"></div></label>
+        <span id="avail-label" style="color:var(--green);font-weight:600">Disponível agora</span>
+      </div>
+      <div class="stat-cards">
+        <div class="stat-card"><div class="n" id="m-jobs">0</div><div class="l">Serviços realizados</div></div>
+        <div class="stat-card"><div class="n" id="m-rating">5.0★</div><div class="l">Avaliação média</div></div>
+        <div class="stat-card"><div class="n" id="m-views">0</div><div class="l">Visualizações</div></div>
+      </div>
+      <div class="activity-card">
+        <h4>Atividade — últimas semanas</h4>
+        <div class="bar-chart" id="activity-chart"></div>
+      </div>
+      <div class="member-grid">
+        <div class="info-card"><h4>Contato</h4>
+          <div class="info-row"><span class="lbl">E-mail</span><span class="val" id="m-email"></span></div>
+          <div class="info-row"><span class="lbl">WhatsApp</span><span class="val" id="m-tel"></span></div>
+          <div class="info-row"><span class="lbl">Cidade</span><span class="val" id="m-cidade"></span></div>
+          <div class="info-row"><span class="lbl">Cobrança</span><span class="val" id="m-price"></span></div>
+        </div>
+        <div class="info-card"><h4>Sobre mim</h4>
+          <p id="m-bio" style="font-size:.84rem;color:var(--muted);line-height:1.55;margin-bottom:.9rem"></p>
+          <h4 style="margin-bottom:.4rem">Habilidades</h4>
+          <div class="tags-display" id="m-tags"></div>
+        </div>
+      </div>
+      <div class="member-actions"><button class="btn-logout" onclick="doLogout()">Sair da conta</button></div>
+    </div>
+    <div class="mtab-panel" id="mtab-servicos"><div id="servicos-list"></div></div>
+    <div class="mtab-panel" id="mtab-agenda">
+      <div class="info-card" style="margin-bottom:1rem">
+        <h4>Disponibilidade — próximos 14 dias</h4>
+        <p style="font-size:.78rem;color:var(--muted);margin-bottom:.6rem">Clique nos dias para alternar disponível/ocupado.</p>
+        <div class="agenda-grid" id="agenda-grid"></div>
+        <div class="agenda-legend"><span><div class="leg-dot" style="background:var(--green)"></div>Disponível</span><span><div class="leg-dot" style="background:var(--red)"></div>Ocupado</span><span><div class="leg-dot" style="background:var(--border)"></div>Não definido</span></div>
+      </div>
+    </div>
+    <div class="mtab-panel" id="mtab-chat">
+      <div class="chat-wrap">
+        <div class="chat-list" id="chat-list"></div>
+        <div class="chat-main">
+          <div class="chat-header" id="chat-header">Selecione uma conversa</div>
+          <div class="chat-messages" id="chat-messages"></div>
+          <div class="chat-input"><input type="text" id="chat-input-field" placeholder="Digite uma mensagem..." onkeydown="if(event.key==='Enter')sendMsg()"/><button class="chat-send" onclick="sendMsg()">Enviar</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="mtab-panel" id="mtab-financeiro"><div id="fin-card"></div></div>
+    <div class="mtab-panel" id="mtab-perfil">
+      <div class="form-card" style="max-width:100%">
+        <h2>Editar perfil</h2><p class="sub">Atualize suas informações públicas.</p>
+        <div class="form-grid">
+          <div class="fg"><label>Nome</label><input type="text" id="ep-nome"/></div>
+          <div class="fg"><label>WhatsApp</label><input type="tel" id="ep-tel"/></div>
+          <div class="fg"><label>Cidade / Bairro</label><input type="text" id="ep-cidade"/></div>
+          <div class="fg"><label>Profissão</label><input type="text" id="ep-role" readonly style="opacity:.5"/></div>
+          <div class="fg full"><label>Sobre você</label><textarea rows="3" id="ep-bio"></textarea></div>
+        </div>
+        <div style="display:flex;gap:.8rem;margin-top:1rem"><button class="btn-gold" style="flex:1" onclick="saveProfile()">Salvar alterações</button></div>
+        <div class="alert alert-ok" id="ep-ok" style="margin-top:.8rem">✔ Perfil atualizado!</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ÁREA CONTRATANTE -->
+<div class="page" id="page-cliente">
+  <div class="member-area">
+    <div class="member-header">
+      <div class="member-av" id="cl-avatar" style="background:rgba(76,142,201,.2);color:var(--blue)">🏠</div>
+      <div>
+        <div class="verified-badge" style="background:rgba(76,142,201,.1);border-color:rgba(76,142,201,.3);color:var(--blue)">✔ Contratante verificado</div>
+        <h2 id="cl-name" style="margin-top:.3rem"></h2>
+        <div class="role-badge client-badge">Contratante</div>
+        <p id="cl-loc" style="font-size:.82rem;color:var(--muted)"></p>
+      </div>
+    </div>
+    <div class="member-tabs">
+      <button class="mtab active" onclick="switchClTab('visao')">🏠 Minha Área</button>
+      <button class="mtab" onclick="switchClTab('contratos')">📋 Meus Serviços</button>
+      <button class="mtab" onclick="switchClTab('chat-cl')">💬 Mensagens</button>
+      <button class="mtab" onclick="switchClTab('perfil-cl')">✏ Editar Perfil</button>
+    </div>
+    <div class="mtab-panel active" id="mctab-visao">
+      <div class="stat-cards">
+        <div class="stat-card"><div class="n" id="cl-total">0</div><div class="l">Serviços contratados</div></div>
+        <div class="stat-card"><div class="n" id="cl-pend">0</div><div class="l">Em andamento</div></div>
+        <div class="stat-card"><div class="n" id="cl-avaliados">0</div><div class="l">Avaliações feitas</div></div>
+      </div>
+      <div class="info-card">
+        <h4>Informações da conta</h4>
+        <div class="info-row"><span class="lbl">E-mail</span><span class="val" id="cl-email"></span></div>
+        <div class="info-row"><span class="lbl">Telefone</span><span class="val" id="cl-tel"></span></div>
+        <div class="info-row"><span class="lbl">Endereço</span><span class="val" id="cl-end"></span></div>
+        <div class="info-row"><span class="lbl">CEP</span><span class="val" id="cl-cep"></span></div>
+      </div>
+      <div class="member-actions" style="margin-top:1rem"><button class="btn-logout" onclick="doLogout()">Sair da conta</button></div>
+    </div>
+    <div class="mtab-panel" id="mctab-contratos"><div id="contratos-list"></div></div>
+    <div class="mtab-panel" id="mctab-chat-cl">
+      <div class="chat-wrap">
+        <div class="chat-list" id="chat-list-cl"></div>
+        <div class="chat-main">
+          <div class="chat-header" id="chat-header-cl">Selecione uma conversa</div>
+          <div class="chat-messages" id="chat-messages-cl"></div>
+          <div class="chat-input"><input type="text" id="chat-input-cl" placeholder="Digite..." onkeydown="if(event.key==='Enter')sendMsgCl()"/><button class="chat-send" onclick="sendMsgCl()">Enviar</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="mtab-panel" id="mctab-perfil-cl">
+      <div class="form-card" style="max-width:100%">
+        <h2>Editar perfil</h2><p class="sub">Atualize seus dados cadastrais.</p>
+        <div class="form-grid">
+          <div class="fg"><label>Nome</label><input type="text" id="cep-nome"/></div>
+          <div class="fg"><label>Telefone</label><input type="tel" id="cep-tel"/></div>
+          <div class="fg"><label>CEP</label><input type="text" id="cep-cep"/></div>
+          <div class="fg"><label>Cidade</label><input type="text" id="cep-cidade"/></div>
+          <div class="fg full"><label>Endereço</label><input type="text" id="cep-end"/></div>
+        </div>
+        <button class="btn-gold" style="width:100%;margin-top:1rem" onclick="saveClientProfile()">Salvar</button>
+        <div class="alert alert-ok" id="cep-ok" style="margin-top:.8rem">✔ Dados atualizados!</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PROFISSIONAL -->
+<div class="overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-header"><h2 id="modal-name"></h2><button class="close-btn" onclick="closeModal()">×</button></div>
+    <div class="modal-body">
+      <div class="modal-pro-top">
+        <div class="modal-avatar" id="modal-avatar"></div>
+        <div>
+          <div style="font-size:.78rem;color:var(--gold);margin-bottom:.2rem" id="modal-role"></div>
+          <div style="font-size:.78rem;color:#f0d080" id="modal-stars"></div>
+          <div style="font-size:.74rem;color:var(--muted)" id="modal-loc"></div>
+          <div style="font-size:.78rem;font-weight:600;margin-top:.2rem" id="modal-price"></div>
+          <div id="modal-avail-badge" style="margin-top:.3rem"></div>
+        </div>
+      </div>
+      <p style="color:var(--muted);font-size:.86rem;line-height:1.6;margin-bottom:1rem" id="modal-bio"></p>
+      <div class="modal-section"><h4>Habilidades</h4><div class="tags-display" id="modal-tags"></div></div>
+      <div class="modal-section"><h4>Disponibilidade</h4><p style="font-size:.84rem;color:var(--muted)" id="modal-avail"></p></div>
+      <!-- Avaliações — só visíveis, sem form aqui (form abre após conclusão) -->
+      <div class="modal-section">
+        <h4>Avaliações <span id="reviews-count" style="color:var(--muted);font-weight:400"></span></h4>
+        <div id="reviews-list" class="reviews-list"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" id="btn-orcamento" onclick="openOrcamento()">Pedir orçamento</button>
+      <button class="btn-gold" onclick="openPagamento()">Contratar &amp; Pagar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ORÇAMENTO -->
+<div class="overlay" id="orc-overlay" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="modal" style="max-width:440px">
+    <div class="modal-header"><h2>Solicitar Orçamento</h2><button class="close-btn" onclick="document.getElementById('orc-overlay').classList.remove('show')">×</button></div>
+    <div class="modal-body">
+      <div id="orc-logged-info" style="background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:.8rem 1rem;margin-bottom:1rem;font-size:.83rem;display:none">
+        <div style="color:var(--muted);font-size:.72rem;margin-bottom:.3rem">SOLICITAÇÃO COMO</div>
+        <div id="orc-user-info"></div>
+      </div>
+      <p style="font-size:.84rem;color:var(--muted);margin-bottom:1rem">Descreva o serviço. O profissional verá seu perfil e entrará em contato.</p>
+      <div class="fg" style="margin-bottom:.9rem"><label>Tipo de serviço *</label><input type="text" id="orc-tipo" placeholder="Ex: Pintura de 2 quartos"/></div>
+      <div class="fg"><label>Descrição *</label><textarea rows="3" id="orc-desc" placeholder="Detalhe o que precisa ser feito, tamanho, prazo..."></textarea></div>
+      <button class="btn-submit" onclick="submitOrcamento()">Enviar solicitação</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PAGAMENTO -->
+<div class="overlay" id="pay-overlay" onclick="if(event.target===this)closePay()">
+  <div class="modal" style="max-width:500px">
+    <div class="modal-header"><h2>💳 Contratar &amp; Pagar</h2><button class="close-btn" onclick="closePay()">×</button></div>
+    <div class="modal-body" id="pay-body"></div>
+  </div>
+</div>
+
+<!-- MODAL AVALIAÇÃO MÚTUA -->
+<div class="overlay" id="aval-overlay" onclick="if(event.target===this)this.classList.remove('show')">
+  <div class="modal" style="max-width:440px">
+    <div class="modal-header"><h2>⭐ Avaliação do serviço</h2><button class="close-btn" onclick="document.getElementById('aval-overlay').classList.remove('show')">×</button></div>
+    <div class="modal-body" id="aval-body"></div>
+  </div>
+</div>
+
+<footer>
+  <div class="logo" onclick="showPage('home')">Dex<span>Job</span></div>
+  <p>© 2025 DexJob · Taxa 4,5% no 1º mês, depois 7,5%</p>
+</footer>
+
+<script>
+const COLORS=['#c9a84c','#4c8ec9','#c94c8e','#4cc97a','#c97a4c','#7a4cc9','#4cc9c9','#c94c4c'];
+const clr=i=>COLORS[i%COLORS.length];
+const ini=n=>n.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const fmt=v=>'R$ '+v.toFixed(2).replace('.',',');
+const DEXJOB_FEE_OFFER=0.045, DEXJOB_FEE=0.075;
+
+const SKILLS={
+  'Diarista':['Limpeza geral','Limpeza pesada','Passar roupa','Cozinhar','Organização','Cuidar de crianças','Cuidar de idosos','Pet friendly'],
+  'Faxineira':['Limpeza geral','Limpeza pesada','Pós-obra','Vidros e esquadrias','Lavanderia','Organização'],
+  'Eletricista':['Instalação elétrica','Reparos','CFTV','Ar-condicionado','Quadro de disjuntores','Iluminação'],
+  'Encanador':['Reparos hidráulicos','Instalação de pias','Desentupimento','Aquecedor solar','Caixa d\'água'],
+  'Pedreiro':['Alvenaria','Reboco','Cerâmica/porcelanato','Reforma geral','Calçada/muro'],
+  'Pintor':['Pintura interna','Pintura externa','Textura','Grafiato','Verniz/stain'],
+  'Jardineiro':['Corte de grama','Poda de árvores','Paisagismo','Irrigação','Adubação'],
+  'Cozinheiro':['Marmitas','Eventos/festas','Dietas especiais','Cozinha vegana','Buffet'],
+  'Pet Sitter':['Passeio com cães','Hospedagem pet','Banho e tosa','Adestramento básico'],
+};
+const EMPREITADAS={
+  'Diarista':[{label:'Diária completa',preco:120},{label:'Meio período',preco:70},{label:'Faxina pontual',preco:60},{label:'Pós-festa',preco:150}],
+  'Faxineira':[{label:'Faxina geral',preco:180},{label:'Pós-obra',preco:250},{label:'Vidros',preco:100},{label:'Lavanderia',preco:80}],
+  'Eletricista':[{label:'Instalação elétrica',preco:200},{label:'Reparo geral',preco:150},{label:'Quadro elétrico',preco:300},{label:'CFTV',preco:400},{label:'Ar-condicionado',preco:250}],
+  'Encanador':[{label:'Reparo vazamento',preco:150},{label:'Instalação',preco:200},{label:'Desentupimento',preco:120},{label:'Aquecedor',preco:350},{label:'Caixa d\'água',preco:180}],
+  'Pedreiro':[{label:'Reforma geral',preco:800},{label:'Alvenaria',preco:400},{label:'Revestimento',preco:300},{label:'Reboco',preco:250},{label:'Calçada/muro',preco:500}],
+  'Pintor':[{label:'Pintura interna',preco:300},{label:'Pintura externa',preco:500},{label:'Textura',preco:400},{label:'Grafiato',preco:350},{label:'Verniz/stain',preco:250}],
+  'Jardineiro':[{label:'Corte de grama',preco:80},{label:'Poda',preco:150},{label:'Paisagismo',preco:500},{label:'Limpeza de terreno',preco:200},{label:'Irrigação',preco:300}],
+  'Cozinheiro':[{label:'Marmitas (semana)',preco:200},{label:'Evento/festa',preco:600},{label:'Aula culinária',preco:180},{label:'Dieta especial',preco:250}],
+  'Pet Sitter':[{label:'Passeio',preco:50},{label:'Visita domiciliar',preco:40},{label:'Hospedagem',preco:80},{label:'Banho e tosa',preco:60}],
+};
+
+let pros=[
+  {name:"Maria Santos",role:"Diarista",loc:"Natal, RN – Tirol",rating:4.9,jobs:87,priceMode:'hora',price:25,tags:["Limpeza geral","Passar roupa","Cozinhar","Pet friendly"],bio:"Mais de 8 anos de experiência em limpeza residencial. Pontual e de confiança.",avail:"Seg a Sáb · 7h–18h",phone:"84991110001",isNew:false,available:true,reviews:[],contratos:[]},
+  {name:"José Oliveira",role:"Eletricista",loc:"Parnamirim, RN",rating:4.8,jobs:134,priceMode:'hora',price:60,tags:["Instalação elétrica","Reparos","CFTV","Ar-condicionado"],bio:"Eletricista certificado com 12 anos de experiência.",avail:"Seg a Sex · 8h–17h",phone:"84992220002",isNew:false,available:true,reviews:[],contratos:[]},
+  {name:"Ana Lima",role:"Faxineira",loc:"Natal, RN – Petrópolis",rating:5.0,jobs:52,priceMode:'fixo',price:180,tags:["Limpeza pesada","Pós-obra","Vidros e esquadrias"],bio:"Especialista em limpeza pesada e pós-obra.",avail:"Ter a Dom · 8h–17h",phone:"84993330003",isNew:false,available:false,reviews:[],contratos:[]},
+  {name:"Carlos Pereira",role:"Pedreiro",loc:"Mossoró, RN",rating:4.7,jobs:201,priceMode:'fixo',price:350,tags:["Reforma geral","Alvenaria","Cerâmica/porcelanato"],bio:"20 anos de experiência em reformas residenciais.",avail:"Seg a Sáb · 7h–17h",phone:"84994440004",isNew:false,available:true,reviews:[],contratos:[]},
+  {name:"Fernanda Costa",role:"Cozinheiro",loc:"Natal, RN – Capim Macio",rating:4.9,jobs:68,priceMode:'fixo',price:200,tags:["Marmitas","Eventos/festas","Dietas especiais"],bio:"Formada em gastronomia, atendo domicílios e eventos.",avail:"Todos os dias · sob consulta",phone:"84995550005",isNew:false,available:true,reviews:[],contratos:[]},
+  {name:"Roberto Alves",role:"Pintor",loc:"Natal, RN – Lagoa Nova",rating:4.8,jobs:93,priceMode:'hora',price:45,tags:["Pintura interna","Textura","Grafiato"],bio:"Pintor especializado em texturas decorativas.",avail:"Seg a Sex · 7h–17h",phone:"84996660006",isNew:false,available:false,reviews:[],contratos:[]},
+];
+
+let users={}, currentUser=null, pendingProfile=null, cadType=null;
+let activeTab='Todos', valorMode='hora', currentModalIdx=null;
+let payStep=1, payMethod='pix', payMode='empreitada', selectedEmpIdx=0, selectedHoras=1, selectedDates=[], calDate=new Date();
+let activeChatIdx=null, activeChatIdxCl=null, agendaState={};
+
+const chatContacts=[
+  {name:'João Mendes',msgs:[{out:false,text:'Olá! Vi seu perfil e queria saber sua disponibilidade.',time:'09:12'},{out:true,text:'Oi João! Tenho disponibilidade na próxima semana.',time:'09:45'}]},
+  {name:'Paula Rocha',msgs:[{out:false,text:'Quanto você cobra por faxina de 3 quartos?',time:'14:30'}]},
+];
+const chatContactsCl=[
+  {name:'Maria Santos',msgs:[{out:false,text:'Olá! Vi seu orçamento. Pode me dar mais detalhes?',time:'10:00'},{out:true,text:'Claro! Estarei disponível na próxima terça.',time:'10:30'}]},
+];
+
+// ---- RENDER ----
+function priceLabel(p){if(!p.price)return'<strong>Consultar</strong>';return p.priceMode==='hora'?`<strong>R$${p.price}/h</strong>`:`Fixo <strong>R$${p.price}</strong>`}
+function topBadge(p){return p.rating>=4.9&&p.jobs>=50?'<span class="top-badge">🏆 Top</span>':''}
+
+function buildCard(p,idx){
+  const c=clr(idx);
+  const avgR=p.reviews&&p.reviews.length?((p.reviews.reduce((a,r)=>a+r.stars,0)/p.reviews.length)+p.rating)/2:p.rating;
+  return`<div class="pro-card" onclick="openModal(${idx})">
+    <div class="pro-card-top">
+      <div class="avatar" style="background:${c}22;color:${c}">${ini(p.name)}<div class="avail-dot ${p.available?'on':'off'}"></div></div>
+      <div class="pro-info">
+        <h3>${p.name}${p.isNew?'<span class="new-badge">✦ Novo</span>':''}${topBadge(p)}</h3>
+        <div class="role">${p.role}</div>
+        <div class="loc">📍 ${p.loc}</div>
+        <div class="stars-row">★★★★★ <span>${avgR.toFixed(1)} · ${p.jobs} serviços${p.reviews&&p.reviews.length?' · '+p.reviews.length+' avaliações':''}</span></div>
+      </div>
+    </div>
+    <div class="pro-tags">${p.tags.slice(0,3).map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+    <div class="pro-card-bottom"><div class="price">${priceLabel(p)}</div><button class="hire-btn" onclick="event.stopPropagation();openModal(${idx})">Ver perfil</button></div>
+  </div>`;
+}
+
+function renderHome(){document.getElementById('home-pros').innerHTML=pros.slice(-3).map((p,i)=>buildCard(p,pros.length-3+i)).join('');document.getElementById('stat-pros').textContent=pros.length;}
+function renderTabs(){const roles=['Todos',...new Set(pros.map(p=>p.role))];document.getElementById('tabs-row').innerHTML=roles.map(r=>`<button class="tab${r===activeTab?' active':''}" onclick="setTab('${r}')">${r}</button>`).join('');}
+function applyFilters(){
+  const cat=document.getElementById('f-cat').value,minR=parseFloat(document.getElementById('f-rating').value)||0,avOnly=document.getElementById('f-avail').value==='1',maxP=parseInt(document.getElementById('f-price').value)||500,sort=document.getElementById('f-sort').value;
+  let list=[...pros];
+  if(cat)list=list.filter(p=>p.role===cat);if(minR>0)list=list.filter(p=>p.rating>=minR);if(avOnly)list=list.filter(p=>p.available);if(maxP<500)list=list.filter(p=>!p.price||p.price<=maxP);
+  if(sort==='rating')list.sort((a,b)=>b.rating-a.rating);else if(sort==='price_asc')list.sort((a,b)=>(a.price||0)-(b.price||0));else if(sort==='price_desc')list.sort((a,b)=>(b.price||0)-(a.price||0));else if(sort==='jobs')list.sort((a,b)=>b.jobs-a.jobs);
+  document.getElementById('all-pros').innerHTML=list.map(p=>buildCard(p,pros.indexOf(p))).join('');
+  document.getElementById('no-results').style.display=list.length?'none':'block';
+}
+function updatePriceLabel(){const v=parseInt(document.getElementById('f-price').value);document.getElementById('f-price-val').textContent=v>=500?'Qualquer':'R$'+v;}
+function clearFilters(){['f-cat','f-rating','f-avail'].forEach(id=>document.getElementById(id).value='');document.getElementById('f-price').value='500';document.getElementById('f-sort').value='rating';updatePriceLabel();applyFilters();activeTab='Todos';renderTabs();}
+function setTab(r){activeTab=r;document.getElementById('f-cat').value=r==='Todos'?'':r;renderTabs();applyFilters();}
+function filterAndGo(role){activeTab=role;showPage('pros');}
+function doHeroSearch(){const t=document.getElementById('hs-tipo').value;if(t){activeTab=t;document.getElementById('f-cat').value=t;}showPage('pros');}
+
+// ---- NAV & PAGES ----
+function showPage(p){
+  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  if(p==='pros'){renderTabs();applyFilters();}
+  if(p==='home')renderHome();
+  if(p==='cadastro'){
+    document.getElementById('cad-type-screen').style.display='block';
+    document.getElementById('form-prestador').style.display='none';
+    document.getElementById('form-contratante').style.display='none';
+    document.getElementById('step-senha').classList.remove('show');
+    document.getElementById('success-screen').classList.remove('show');
+    cadType=null;
+  }
+  window.scrollTo(0,0);updateNav();
+}
+function updateNav(){
+  const nr=document.getElementById('nav-right');
+  if(currentUser){
+    const u=users[currentUser];const c=u.type==='prestador'?clr(pros.findIndex(x=>x.email===currentUser)||0):'var(--blue)';
+    nr.innerHTML=`<div class="nav-user" onclick="showPage('${u.type==='prestador'?'membro':'cliente'}')"><div class="nav-avatar" style="background:${u.type==='prestador'?c+'22':'rgba(76,142,201,.2)'};color:${u.type==='prestador'?c:'var(--blue)'}">${u.type==='prestador'?ini(u.name):'🏠'}</div><span style="font-size:.82rem;font-weight:600">${u.name.split(' ')[0]}</span></div><button class="nav-btn-out" onclick="doLogout()">Sair</button>`;
+  } else {
+    nr.innerHTML=`<button class="nav-btn-out" onclick="showPage('login')">Entrar</button><div style="position:relative"><button class="nav-btn" id="cad-btn" onclick="togglePopup()">Cadastre-se ▾</button><div class="popup-wrap" id="cad-popup"><div class="popup-title">O que você quer fazer?</div><div class="popup-opt" onclick="closePopup();selectCadType('prestador');showPage('cadastro')"><span class="popup-opt-icon">🧹</span><div class="popup-opt-text"><strong>Sou Prestador</strong><span>Quero oferecer meus serviços</span></div></div><div class="popup-opt" onclick="closePopup();selectCadType('contratante');showPage('cadastro')"><span class="popup-opt-icon">🏠</span><div class="popup-opt-text"><strong>Sou Contratante</strong><span>Quero contratar profissionais</span></div></div></div></div>`;
+  }
+}
+function togglePopup(){const p=document.getElementById('cad-popup');if(p)p.classList.toggle('show');}
+function closePopup(){const p=document.getElementById('cad-popup');if(p)p.classList.remove('show');}
+document.addEventListener('click',e=>{const b=document.getElementById('cad-btn');const p=document.getElementById('cad-popup');if(b&&!b.contains(e.target)&&p&&!p.contains(e.target))closePopup();});
+
+// ---- CADASTRO ----
+function selectCadType(t){
+  cadType=t;
+  document.getElementById('cad-type-screen').style.display=t?'none':'block';
+  document.getElementById('form-prestador').style.display=t==='prestador'?'block':'none';
+  document.getElementById('form-contratante').style.display=t==='contratante'?'block':'none';
+  if(t){['tc-prestador','tc-contratante'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.toggle('selected',id==='tc-'+t);});}
+}
+function onRoleChange(){
+  const role=document.getElementById('f-role').value;
+  const sg=document.getElementById('skills-group'),sw=document.getElementById('skills-wrap');
+  if(!role||!SKILLS[role]){sg.innerHTML='';sw.style.display='none';}
+  else{sw.style.display='block';sg.innerHTML=SKILLS[role].map(s=>`<label class="chk"><input type="checkbox" value="${s}"/> ${s}</label>`).join('');}
+  renderEmp(role);
+}
+function renderEmp(role){
+  const area=document.getElementById('emp-area');
+  if(!role||!EMPREITADAS[role]){area.innerHTML=`<div class="input-prefix"><span>R$</span><input type="number" id="f-fixo" placeholder="0,00" min="1"/></div><div class="fixed-note">Valor fixo por serviço.</div>`;return;}
+  const list=EMPREITADAS[role];
+  area.innerHTML=`<div class="emp-tabs">${list.map((e,i)=>`<button class="emp-tab${i===0?' active':''}" onclick="setEmpTab(${i})">${e.label}</button>`).join('')}</div>`+list.map((e,i)=>`<div class="emp-field${i===0?' show':''}" id="empf-${i}"><div class="input-prefix"><span>R$</span><input type="number" id="f-fixo-${i}" placeholder="${e.preco}" value="${e.preco}" min="1" data-emp="${e.label}"/></div></div>`).join('');
+}
+function setEmpTab(idx){document.querySelectorAll('.emp-tab').forEach((t,i)=>t.classList.toggle('active',i===idx));document.querySelectorAll('.emp-field').forEach((f,i)=>f.classList.toggle('show',i===idx));}
+function setValorMode(m){valorMode=m;document.getElementById('vtog-hora').classList.toggle('active',m==='hora');document.getElementById('vtog-fixo').classList.toggle('active',m==='fixo');document.getElementById('vf-hora').classList.toggle('show',m==='hora');document.getElementById('vf-fixo').classList.toggle('show',m==='fixo');}
+
+function submitPrestador(){
+  const checks=[{id:'fg-nome',v:()=>document.getElementById('f-nome').value.trim().length>2},{id:'fg-tel',v:()=>document.getElementById('f-tel').value.trim().length>7},{id:'fg-cpf',v:()=>document.getElementById('f-cpf').value.trim().length>10},{id:'fg-email',v:()=>/\S+@\S+\.\S+/.test(document.getElementById('f-email').value)},{id:'fg-cidade',v:()=>document.getElementById('f-cidade').value.trim().length>1},{id:'fg-role',v:()=>document.getElementById('f-role').value!==''},{id:'fg-bio',v:()=>document.getElementById('f-bio').value.trim().length>10}];
+  let ok=true;checks.forEach(c=>{const el=document.getElementById(c.id);el.classList[c.v()?'remove':'add']('field-err');if(!c.v())ok=false;});if(!ok)return;
+  const email=document.getElementById('f-email').value.trim();
+  if(users[email]){document.getElementById('fg-email').classList.add('field-err');document.querySelector('#fg-email .err-msg').textContent='E-mail já cadastrado.';return;}
+  let price=0;
+  if(valorMode==='hora')price=parseFloat(document.getElementById('f-hora').value)||0;
+  else{const ae=document.querySelector('.emp-tab.active');const idx=ae?[...document.querySelectorAll('.emp-tab')].indexOf(ae):0;const inp=document.getElementById(`f-fixo-${idx}`)||document.getElementById('f-fixo');price=parseFloat(inp?inp.value:0)||0;}
+  const tags=[...document.querySelectorAll('#skills-group input:checked')].map(i=>i.value);
+  const role=document.getElementById('f-role').value;
+  pendingProfile={type:'prestador',name:document.getElementById('f-nome').value.trim(),phone:document.getElementById('f-tel').value.trim(),cpf:document.getElementById('f-cpf').value.trim(),email,loc:document.getElementById('f-cidade').value.trim(),role,price,priceMode:valorMode,bio:document.getElementById('f-bio').value.trim(),tags:tags.length?tags:[role],rating:5.0,jobs:0,isNew:true,avail:'Sob consulta',available:true,reviews:[],contratos:[],createdAt:new Date()};
+  document.getElementById('senha-email-display').textContent=email;
+  document.getElementById('form-prestador').style.display='none';
+  document.getElementById('step-senha').classList.add('show');
+}
+function submitContratante(){
+  const checks=[{id:'cg-nome',v:()=>document.getElementById('c-nome').value.trim().length>2},{id:'cg-cpf',v:()=>document.getElementById('c-cpf').value.trim().length>10},{id:'cg-email',v:()=>/\S+@\S+\.\S+/.test(document.getElementById('c-email').value)},{id:'cg-tel',v:()=>document.getElementById('c-tel').value.trim().length>7},{id:'cg-cep',v:()=>document.getElementById('c-cep').value.trim().length>7},{id:'cg-cidade',v:()=>document.getElementById('c-cidade').value.trim().length>1},{id:'cg-end',v:()=>document.getElementById('c-end').value.trim().length>5}];
+  let ok=true;checks.forEach(c=>{const el=document.getElementById(c.id);el.classList[c.v()?'remove':'add']('field-err');if(!c.v())ok=false;});if(!ok)return;
+  const email=document.getElementById('c-email').value.trim();
+  if(users[email]){document.getElementById('cg-email').classList.add('field-err');document.querySelector('#cg-email .err-msg').textContent='E-mail já cadastrado.';return;}
+  pendingProfile={type:'contratante',name:document.getElementById('c-nome').value.trim(),cpf:document.getElementById('c-cpf').value.trim(),email,phone:document.getElementById('c-tel').value.trim(),cep:document.getElementById('c-cep').value.trim(),loc:document.getElementById('c-cidade').value.trim(),end:document.getElementById('c-end').value.trim(),contratos:[]};
+  document.getElementById('senha-email-display').textContent=email;
+  document.getElementById('form-contratante').style.display='none';
+  document.getElementById('step-senha').classList.add('show');
+}
+function checkPwStrength(){const v=document.getElementById('f-pw1').value;const bar=document.getElementById('pw-bar'),hint=document.getElementById('pw-hint');if(!v){bar.style.width='0';hint.textContent='Digite sua senha';return;}let s=0;if(v.length>=6)s++;if(v.length>=10)s++;if(/[A-Z]/.test(v))s++;if(/[0-9]/.test(v))s++;if(/[^A-Za-z0-9]/.test(v))s++;const lvl=[['var(--red)','Muito fraca'],['#e2844a','Fraca'],['var(--gold)','Razoável'],['#8ec94c','Boa'],['var(--green)','Forte']];const[col,txt]=lvl[Math.min(s,4)];bar.style.background=col;bar.style.width=((s/4)*100)+'%';bar.style.display='block';hint.textContent=txt;hint.style.color=col;}
+function togglePw(id,btn){const el=document.getElementById(id);el.type=el.type==='password'?'text':'password';btn.textContent=el.type==='password'?'👁':'🙈';}
+function submitSenha(){
+  const pw1=document.getElementById('f-pw1').value,pw2=document.getElementById('f-pw2').value;let ok=true;
+  if(pw1.length<6){document.getElementById('fg-pw1').classList.add('field-err');ok=false;}else document.getElementById('fg-pw1').classList.remove('field-err');
+  if(pw1!==pw2){document.getElementById('fg-pw2').classList.add('field-err');ok=false;}else document.getElementById('fg-pw2').classList.remove('field-err');
+  if(!ok)return;
+  const p=pendingProfile;users[p.email]={...p,password:pw1};
+  if(p.type==='prestador'){pros.push({name:p.name,role:p.role,loc:p.loc,rating:p.rating,jobs:p.jobs,price:p.price,priceMode:p.priceMode,tags:p.tags,bio:p.bio,avail:p.avail,phone:p.phone,isNew:true,available:true,reviews:[],contratos:[],email:p.email,createdAt:p.createdAt});}
+  currentUser=p.email;
+  document.getElementById('step-senha').classList.remove('show');document.getElementById('success-screen').classList.add('show');
+  document.getElementById('success-msg').textContent=`Bem-vinda(o), ${p.name.split(' ')[0]}! ${p.type==='prestador'?'Seu perfil está no ar.':'Sua conta foi criada.'} Redirecionando...`;
+  document.getElementById('success-preview').innerHTML=`<div style="font-size:2rem">${p.type==='prestador'?'🧹':'🏠'}</div><div><div style="font-weight:700">${p.name}</div><div style="font-size:.78rem;color:var(--gold)">${p.type==='prestador'?p.role:'Contratante'}</div><div style="font-size:.72rem;color:var(--muted)">📍 ${p.loc}</div></div>`;
+  renderHome();setTimeout(()=>{if(p.type==='prestador')loadMember();else loadClient();},2000);
+}
+
+// ---- AUTH ----
+function doLogin(){
+  const email=document.getElementById('l-email').value.trim(),pw=document.getElementById('l-pw').value;
+  const err=document.getElementById('login-err');
+  if(users[email]&&users[email].password===pw){err.classList.remove('show');currentUser=email;users[email].type==='prestador'?loadMember():loadClient();}
+  else err.classList.add('show');
+}
+function doLogout(){currentUser=null;updateNav();showPage('home');}
+function doRecuperar(){const email=document.getElementById('rec-email').value.trim();document.getElementById('rec-err').classList.remove('show');document.getElementById('rec-ok').classList.remove('show');users[email]?document.getElementById('rec-ok').classList.add('show'):document.getElementById('rec-err').classList.add('show');}
+
+// ---- MEMBER PRESTADOR ----
+function loadMember(){
+  const p=users[currentUser];if(!p)return;
+  const idx=pros.findIndex(x=>x.email===currentUser);const c=clr(idx>=0?idx:0);
+  const av=document.getElementById('m-avatar');av.textContent=ini(p.name);av.style.background=c+'22';av.style.color=c;
+  document.getElementById('m-name').textContent=p.name;document.getElementById('m-role-badge').textContent=p.role;
+  document.getElementById('m-loc').textContent='📍 '+p.loc;document.getElementById('m-email').textContent=p.email;
+  document.getElementById('m-tel').textContent=p.phone;document.getElementById('m-cidade').textContent=p.loc;
+  document.getElementById('m-price').textContent=p.price?(p.priceMode==='hora'?`R$${p.price}/hora`:`Fixo R$${p.price}`):'Sob consulta';
+  document.getElementById('m-bio').textContent=p.bio;document.getElementById('m-jobs').textContent=p.jobs;
+  document.getElementById('m-rating').textContent=p.rating+'★';document.getElementById('m-views').textContent=Math.floor(Math.random()*80)+5;
+  document.getElementById('m-tags').innerHTML=p.tags.map(t=>`<span class="tag">${t}</span>`).join('');
+  const days=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];const vals=days.map(()=>Math.floor(Math.random()*8));const maxV=Math.max(...vals,1);
+  document.getElementById('activity-chart').innerHTML=days.map((d,i)=>`<div class="bar-col"><div class="bar-fill${vals[i]===maxV?' hi':''}" style="height:${Math.round((vals[i]/maxV)*50)+5}px"></div><span class="bar-label">${d}</span></div>`).join('');
+  document.getElementById('ep-nome').value=p.name;document.getElementById('ep-tel').value=p.phone;document.getElementById('ep-cidade').value=p.loc;document.getElementById('ep-role').value=p.role;document.getElementById('ep-bio').value=p.bio;
+  showPage('membro');
+}
+function switchMTab(id){
+  const ids=['visao','servicos','agenda','chat','financeiro','perfil'];
+  document.querySelectorAll('.mtab').forEach((t,i)=>t.classList.toggle('active',ids[i]===id));
+  document.querySelectorAll('#page-membro .mtab-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('mtab-'+id).classList.add('active');
+  if(id==='agenda')buildAgenda();if(id==='chat')buildChat();if(id==='servicos')buildServicos();if(id==='financeiro')buildFinanceiro();
+}
+function saveProfile(){
+  const p=users[currentUser];p.name=document.getElementById('ep-nome').value.trim()||p.name;p.phone=document.getElementById('ep-tel').value.trim()||p.phone;p.loc=document.getElementById('ep-cidade').value.trim()||p.loc;p.bio=document.getElementById('ep-bio').value.trim()||p.bio;
+  const idx=pros.findIndex(x=>x.email===currentUser);if(idx>=0)Object.assign(pros[idx],{name:p.name,phone:p.phone,loc:p.loc,bio:p.bio});
+  loadMember();switchMTab('perfil');document.getElementById('ep-ok').classList.add('show');setTimeout(()=>document.getElementById('ep-ok').classList.remove('show'),3000);
+}
+function toggleAvail(){const on=document.getElementById('avail-check').checked;document.getElementById('avail-label').textContent=on?'Disponível agora':'Indisponível';document.getElementById('avail-label').style.color=on?'var(--green)':'var(--red)';const idx=pros.findIndex(x=>x.email===currentUser);if(idx>=0)pros[idx].available=on;}
+
+// SERVIÇOS DO PRESTADOR (contratos)
+function buildServicos(){
+  const p=users[currentUser];
+  const contratos=p.contratos||[];
+  const el=document.getElementById('servicos-list');
+  if(!contratos.length){el.innerHTML='<p style="color:var(--muted);font-size:.85rem">Nenhum serviço contratado ainda.</p>';return;}
+  el.innerHTML=contratos.map((c,i)=>`
+    <div class="job-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.4rem">
+        <h5>${c.servico}</h5>
+        <span class="job-status status-${c.status}">${{agendado:'Agendado',concluido:'Concluído',avaliado:'Avaliado'}[c.status]||c.status}</span>
+      </div>
+      <div class="job-meta"><span>👤 ${c.clienteNome}</span><span>📅 ${c.datas.join(', ')}</span><span>💰 ${fmt(c.valor)}</span></div>
+      ${c.status==='agendado'?`<button class="btn-sm btn-sm-gold" onclick="marcarConcluido(${i})">✔ Marcar como concluído</button>`:''}
+      ${c.status==='concluido'?`<p style="font-size:.78rem;color:var(--gold);margin-top:.4rem">Aguardando avaliação mútua...</p>`:''}
+      ${c.status==='avaliado'?`<div style="font-size:.78rem;color:var(--muted);margin-top:.4rem">★ Você avaliou: ${'★'.repeat(c.avalPrestador||0)}</div>`:''}
+    </div>`).join('');
+}
+function marcarConcluido(i){
+  const p=users[currentUser];p.contratos[i].status='concluido';
+  buildServicos();openAvalMutua(i,'prestador');
+}
+
+// AGENDA
+function buildAgenda(){
+  const grid=document.getElementById('agenda-grid');const today=new Date();grid.innerHTML='';
+  for(let i=0;i<14;i++){const d=new Date(today);d.setDate(today.getDate()+i);const key=d.toDateString();const s=agendaState[key]||'';const label=d.getDate()+'/'+(d.getMonth()+1);const wd=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'][d.getDay()];const div=document.createElement('div');div.className='agenda-day'+(s==='avail'?' avail':s==='busy'?' busy':'');div.innerHTML=`<div style="font-size:.62rem">${wd}</div><div style="font-weight:600">${label}</div>`;div.onclick=()=>{agendaState[key]=s==='avail'?'busy':s==='busy'?'':'avail';buildAgenda();};grid.appendChild(div);}
+}
+
+// CHAT PRESTADOR
+function buildChat(){
+  document.getElementById('chat-list').innerHTML=chatContacts.map((c,i)=>`<div class="chat-item${activeChatIdx===i?' active':''}" onclick="selectChat(${i})"><div class="cn">${c.name}</div><div class="cp">${c.msgs[c.msgs.length-1].text.substring(0,28)}...</div></div>`).join('');
+  if(activeChatIdx!==null)renderChat(activeChatIdx);
+}
+function selectChat(i){activeChatIdx=i;buildChat();}
+function renderChat(i){const c=chatContacts[i];document.getElementById('chat-header').textContent=c.name;document.getElementById('chat-messages').innerHTML=c.msgs.map(m=>`<div><div class="msg ${m.out?'out':'in'}">${m.text}</div><div class="msg-time">${m.time}</div></div>`).join('');setTimeout(()=>document.getElementById('chat-messages').scrollTo(0,9999),50);}
+function sendMsg(){const inp=document.getElementById('chat-input-field');const txt=inp.value.trim();if(!txt||activeChatIdx===null)return;const now=new Date();const time=now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0');chatContacts[activeChatIdx].msgs.push({out:true,text:txt,time});inp.value='';buildChat();}
+
+// FINANCEIRO
+function buildFinanceiro(){
+  const p=users[currentUser];if(!p)return;
+  const isOffer=p.createdAt&&(new Date()-new Date(p.createdAt))<30*24*3600*1000;
+  const fee=isOffer?DEXJOB_FEE_OFFER:DEXJOB_FEE;
+  const valor=p.price||150;const feeVal=valor*fee;const liquido=valor-feeVal;
+  document.getElementById('fin-card').innerHTML=`
+    <div class="info-card">
+      <h4>Simulação de repasse <span class="offer-badge">${isOffer?'Oferta 4,5%':'Taxa 7,5%'}</span></h4>
+      <div style="font-size:.78rem;color:var(--muted);margin-bottom:.9rem">Base: seu valor de cobrança <strong style="color:#fff">${fmt(valor)}</strong> por serviço.</div>
+      <div class="info-row"><span class="lbl">Valor pago pelo contratante</span><span class="val" style="color:var(--green)">${fmt(valor)}</span></div>
+      <div class="info-row"><span class="lbl">Taxa DexJob (${isOffer?'4,5% oferta':'7,5%'})</span><span class="val" style="color:var(--red)">- ${fmt(feeVal)}</span></div>
+      <div class="info-row" style="font-size:.9rem"><span class="lbl" style="color:#fff;font-weight:600">Você recebe</span><span class="val" style="color:var(--gold);font-size:1.1rem">${fmt(liquido)}</span></div>
+      <div style="font-size:.74rem;color:var(--muted);margin-top:.7rem;line-height:1.5">${isOffer?'✦ Aproveite a taxa de oferta de 4,5% — válida no 1º mês. Após esse período, a taxa passa a 7,5%.':'Taxa padrão de 7,5% aplicada.'}</div>
+    </div>`;
+}
+
+// ---- MEMBER CONTRATANTE ----
+function loadClient(){
+  const u=users[currentUser];if(!u)return;
+  document.getElementById('cl-name').textContent=u.name;document.getElementById('cl-loc').textContent='📍 '+u.loc;
+  document.getElementById('cl-email').textContent=u.email;document.getElementById('cl-tel').textContent=u.phone;
+  document.getElementById('cl-end').textContent=u.end;document.getElementById('cl-cep').textContent=u.cep;
+  document.getElementById('cep-nome').value=u.name;document.getElementById('cep-tel').value=u.phone;document.getElementById('cep-cep').value=u.cep;document.getElementById('cep-cidade').value=u.loc;document.getElementById('cep-end').value=u.end;
+  const contratos=u.contratos||[];
+  document.getElementById('cl-total').textContent=contratos.length;
+  document.getElementById('cl-pend').textContent=contratos.filter(c=>c.status==='agendado').length;
+  document.getElementById('cl-avaliados').textContent=contratos.filter(c=>c.status==='avaliado').length;
+  buildClientChat();buildContratos();
+  showPage('cliente');
+}
+function switchClTab(id){
+  const ids=['visao','contratos','chat-cl','perfil-cl'];
+  document.querySelectorAll('#page-cliente .mtab').forEach((t,i)=>t.classList.toggle('active',ids[i]===id));
+  document.querySelectorAll('#page-cliente .mtab-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('mctab-'+id).classList.add('active');
+  if(id==='chat-cl')buildClientChat();if(id==='contratos')buildContratos();
+}
+function saveClientProfile(){
+  const u=users[currentUser];u.name=document.getElementById('cep-nome').value.trim()||u.name;u.phone=document.getElementById('cep-tel').value.trim()||u.phone;u.cep=document.getElementById('cep-cep').value.trim()||u.cep;u.loc=document.getElementById('cep-cidade').value.trim()||u.loc;u.end=document.getElementById('cep-end').value.trim()||u.end;
+  loadClient();switchClTab('perfil-cl');document.getElementById('cep-ok').classList.add('show');setTimeout(()=>document.getElementById('cep-ok').classList.remove('show'),3000);
+}
+function buildContratos(){
+  const u=users[currentUser];const contratos=u.contratos||[];const el=document.getElementById('contratos-list');
+  if(!contratos.length){el.innerHTML='<p style="color:var(--muted);font-size:.85rem">Nenhum serviço contratado ainda.</p>';return;}
+  el.innerHTML=contratos.map((c,i)=>`
+    <div class="job-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.4rem">
+        <h5>${c.servico}</h5><span class="job-status status-${c.status}">${{agendado:'Agendado',concluido:'Concluído',avaliado:'Avaliado'}[c.status]||c.status}</span>
+      </div>
+      <div class="job-meta"><span>🧹 ${c.prestadorNome}</span><span>📅 ${c.datas.join(', ')}</span><span>💰 ${fmt(c.valor)}</span></div>
+      ${c.status==='concluido'?`<button class="btn-sm btn-sm-gold" onclick="openAvalMutua(${i},'contratante')">⭐ Avaliar serviço</button>`:''}
+      ${c.status==='avaliado'?`<div style="font-size:.78rem;color:var(--muted);margin-top:.4rem">★ Sua avaliação: ${'★'.repeat(c.avalContratante||0)}</div>`:''}
+    </div>`).join('');
+}
+function buildClientChat(){
+  const el=document.getElementById('chat-list-cl');if(!el)return;
+  el.innerHTML=chatContactsCl.map((c,i)=>`<div class="chat-item${activeChatIdxCl===i?' active':''}" onclick="selectChatCl(${i})"><div class="cn">${c.name}</div><div class="cp">${c.msgs[c.msgs.length-1].text.substring(0,28)}...</div></div>`).join('');
+  if(activeChatIdxCl!==null)renderChatCl(activeChatIdxCl);
+}
+function selectChatCl(i){activeChatIdxCl=i;buildClientChat();}
+function renderChatCl(i){const c=chatContactsCl[i];document.getElementById('chat-header-cl').textContent=c.name;document.getElementById('chat-messages-cl').innerHTML=c.msgs.map(m=>`<div><div class="msg ${m.out?'out':'in'}">${m.text}</div><div class="msg-time">${m.time}</div></div>`).join('');}
+function sendMsgCl(){const inp=document.getElementById('chat-input-cl');const txt=inp.value.trim();if(!txt||activeChatIdxCl===null)return;const now=new Date();const time=now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0');chatContactsCl[activeChatIdxCl].msgs.push({out:true,text:txt,time});inp.value='';buildClientChat();}
+
+// ---- MODAL ----
+function openModal(idx){
+  currentModalIdx=idx;const p=pros[idx];const c=clr(idx);
+  document.getElementById('modal-name').textContent=p.name;
+  document.getElementById('modal-role').textContent=p.role;
+  const avgR=p.reviews&&p.reviews.length?((p.reviews.reduce((a,r)=>a+r.stars,0)/p.reviews.length)+p.rating)/2:p.rating;
+  document.getElementById('modal-stars').textContent=`★ ${avgR.toFixed(1)} · ${p.jobs} serviços`;
+  document.getElementById('modal-loc').textContent=`📍 ${p.loc}`;document.getElementById('modal-bio').textContent=p.bio;document.getElementById('modal-avail').textContent=p.avail||'Sob consulta';
+  document.getElementById('modal-price').textContent=p.price?(p.priceMode==='hora'?`R$ ${p.price}/hora`:`Fixo R$ ${p.price}`):'Consultar preço';
+  document.getElementById('modal-avail-badge').innerHTML=p.available?'<span style="font-size:.72rem;color:var(--green)">● Disponível agora</span>':'<span style="font-size:.72rem;color:var(--muted)">● Indisponível</span>';
+  const av=document.getElementById('modal-avatar');av.textContent=ini(p.name);av.style.background=c+'22';av.style.color=c;
+  document.getElementById('modal-tags').innerHTML=p.tags.map(t=>`<span class="tag">${t}</span>`).join('');
+  renderReviews(idx);
+  // orçamento — só se logado como contratante
+  const btn=document.getElementById('btn-orcamento');
+  if(currentUser&&users[currentUser]&&users[currentUser].type==='contratante'){btn.style.display='';btn.onclick=openOrcamento;}
+  else if(!currentUser){btn.style.display='';btn.onclick=()=>{closeModal();showPage('login');};btn.textContent='Entrar para orçar';}
+  else{btn.style.display='none';}
+  document.getElementById('modal-overlay').classList.add('show');
+}
+function renderReviews(idx){
+  const p=pros[idx];const list=p.reviews||[];
+  document.getElementById('reviews-count').textContent=list.length?`(${list.length})`:'';
+  document.getElementById('reviews-list').innerHTML=list.length?list.map(r=>`<div class="review-item"><div class="review-header"><span class="review-author">${r.author}</span><span class="review-date">${r.date}</span></div><div class="review-stars">${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)}</div><p class="review-text">${r.text}</p></div>`).join(''):`<p style="font-size:.8rem;color:var(--muted);padding:.3rem 0">Nenhuma avaliação ainda.</p>`;
+}
+function closeModal(e){if(!e||e.target===document.getElementById('modal-overlay'))document.getElementById('modal-overlay').classList.remove('show');}
+
+// ---- ORÇAMENTO ----
+function openOrcamento(){
+  if(!currentUser||users[currentUser].type!=='contratante'){closeModal();showPage('login');return;}
+  const u=users[currentUser];
+  document.getElementById('orc-user-info').innerHTML=`<strong>${u.name}</strong> · ${u.email} · 📍 ${u.loc}`;
+  document.getElementById('orc-logged-info').style.display='block';
+  document.getElementById('orc-overlay').classList.add('show');
+}
+function submitOrcamento(){
+  const tipo=document.getElementById('orc-tipo').value.trim();const desc=document.getElementById('orc-desc').value.trim();
+  if(!tipo||!desc){alert('Preencha o tipo e a descrição do serviço.');return;}
+  document.getElementById('orc-overlay').classList.remove('show');
+  alert('✔ Orçamento enviado! O profissional verá seu perfil e entrará em contato em breve.');
+}
+
+// ---- PAGAMENTO ----
+function openPagamento(){
+  if(!currentUser){closeModal();showPage('login');return;}
+  if(users[currentUser].type==='prestador'){alert('Você está logado como prestador. Para contratar, faça login como contratante.');return;}
+  payStep=1;payMethod='pix';payMode='empreitada';selectedEmpIdx=0;selectedHoras=1;selectedDates=[];calDate=new Date();
+  document.getElementById('pay-overlay').classList.add('show');renderPayStep();
+}
+function closePay(){document.getElementById('pay-overlay').classList.remove('show');}
+
+function renderPayStep(){
+  const p=pros[currentModalIdx];const emps=EMPREITADAS[p.role]||[];
+  const isOffer=true; // oferta 1º mês
+  const fee=isOffer?DEXJOB_FEE_OFFER:DEXJOB_FEE;
+  let valor=0;
+  if(payMode==='empreitada'&&emps.length)valor=emps[selectedEmpIdx]?emps[selectedEmpIdx].preco:p.price||100;
+  else if(payMode==='hora')valor=(p.price||50)*selectedHoras;
+  else valor=p.price||100;
+  const feeVal=valor*fee;const liquido=valor-feeVal;
+  const totalDatas=selectedDates.length||1;
+  const totalValor=valor*totalDatas;
+
+  if(payStep===1){
+    const hasEmps=emps.length>0;
+    const hasHora=p.priceMode==='hora';
+    document.getElementById('pay-body').innerHTML=`
+      <div class="pay-steps"><div class="pay-step active">1. Serviço</div><div class="pay-step">2. Datas</div><div class="pay-step">3. Pagamento</div><div class="pay-step">4. Confirmação</div></div>
+      ${hasEmps||hasHora?`
+      <div class="pay-box"><h5>Selecione o tipo de serviço</h5>
+        <div style="display:flex;gap:.5rem;margin-bottom:1rem">
+          ${hasEmps?`<div class="pay-method${payMode==='empreitada'?' active':''}" onclick="payMode='empreitada';selectedEmpIdx=0;renderPayStep()">📦 Empreitada</div>`:''}
+          ${hasHora?`<div class="pay-method${payMode==='hora'?' active':''}" onclick="payMode='hora';renderPayStep()">⏱ Por hora</div>`:''}
+        </div>
+        ${payMode==='empreitada'&&hasEmps?`
+          <div style="display:flex;flex-direction:column;gap:.4rem">
+            ${emps.map((e,i)=>`<div onclick="selectedEmpIdx=${i};renderPayStep()" style="padding:.6rem .9rem;border-radius:8px;border:1px solid ${selectedEmpIdx===i?'var(--gold)':'var(--border)'};background:${selectedEmpIdx===i?'rgba(201,168,76,.07)':'#0d0d14'};cursor:pointer;display:flex;justify-content:space-between;font-size:.84rem"><span>${e.label}</span><span style="color:var(--gold);font-weight:600">${fmt(e.preco)}</span></div>`).join('')}
+          </div>`:''}
+        ${payMode==='hora'?`
+          <div style="margin-top:.5rem">
+            <label style="font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;display:block;margin-bottom:.4rem">Quantidade de horas</label>
+            <div style="display:flex;align-items:center;gap:.8rem">
+              <button onclick="selectedHoras=Math.max(1,selectedHoras-1);renderPayStep()" style="width:32px;height:32px;border-radius:50%;background:#0d0d14;border:1px solid var(--border);color:#fff;font-size:1.1rem;cursor:pointer">−</button>
+              <span style="font-size:1.2rem;font-weight:700;min-width:32px;text-align:center">${selectedHoras}</span>
+              <button onclick="selectedHoras++;renderPayStep()" style="width:32px;height:32px;border-radius:50%;background:#0d0d14;border:1px solid var(--border);color:#fff;font-size:1.1rem;cursor:pointer">+</button>
+              <span style="font-size:.84rem;color:var(--muted)">${fmt((p.price||50)*selectedHoras)}</span>
+            </div>
+          </div>`:''}
+      </div>`:'<div class="pay-box"><h5>Serviço</h5><div style="font-size:.85rem;color:var(--muted)">${p.role} · ${fmt(p.price||100)}</div></div>'}
+      <div style="display:flex;gap:.7rem"><button class="btn-gold" style="flex:1;padding:.7rem" onclick="if(selectedDates.length===0&&payStep===1){payStep=2;renderPayStep();}else{payStep=2;renderPayStep();}">Próximo: escolher datas →</button></div>`;
+  } else if(payStep===2){
+    document.getElementById('pay-body').innerHTML=`
+      <div class="pay-steps"><div class="pay-step done">1. Serviço</div><div class="pay-step active">2. Datas</div><div class="pay-step">3. Pagamento</div><div class="pay-step">4. Confirmação</div></div>
+      <div class="pay-box"><h5>Selecione as datas do serviço</h5>
+        <p style="font-size:.78rem;color:var(--muted);margin-bottom:.8rem">Clique nas datas para selecionar/desselecionar. Pode selecionar múltiplos dias.</p>
+        ${renderMiniCal()}
+        <div style="margin-top:.8rem;font-size:.78rem;color:var(--muted)">Datas selecionadas:</div>
+        <div class="selected-dates" id="selected-dates-display">
+          ${selectedDates.length?selectedDates.map(d=>`<span class="date-tag" onclick="removeDate('${d}')">${d} ✕</span>`).join(''):'<span style="font-size:.76rem;color:var(--muted)">Nenhuma data selecionada</span>'}
+        </div>
+      </div>
+      <div style="display:flex;gap:.7rem">
+        <button class="btn-ghost" style="flex:.4;padding:.7rem" onclick="payStep=1;renderPayStep()">← Voltar</button>
+        <button class="btn-gold" style="flex:1;padding:.7rem" onclick="if(selectedDates.length===0){alert('Selecione ao menos uma data.');}else{payStep=3;renderPayStep();}">Próximo: pagamento →</button>
+      </div>`;
+  } else if(payStep===3){
+    const totV=valor*Math.max(selectedDates.length,1);const totFee=totV*fee;const totLiq=totV-totFee;
+    document.getElementById('pay-body').innerHTML=`
+      <div class="pay-steps"><div class="pay-step done">1. Serviço</div><div class="pay-step done">2. Datas</div><div class="pay-step active">3. Pagamento</div><div class="pay-step">4. Confirmação</div></div>
+      <div class="pay-box"><h5>Resumo</h5>
+        <div class="pay-row"><span class="pl">Profissional</span><span class="pv">${p.name}</span></div>
+        <div class="pay-row"><span class="pl">Serviço</span><span class="pv">${payMode==='empreitada'?(emps[selectedEmpIdx]?emps[selectedEmpIdx].label:p.role):`${selectedHoras}h de ${p.role}`}</span></div>
+        <div class="pay-row"><span class="pl">Datas</span><span class="pv">${selectedDates.join(', ')}</span></div>
+        <div class="pay-row"><span class="pl">Valor por dia</span><span class="pv">${fmt(valor)}</span></div>
+        <div class="pay-row"><span class="pl">Total (${selectedDates.length} dia(s))</span><span class="pv green">${fmt(totV)}</span></div>
+        <div class="pay-row"><span class="pl">Taxa DexJob <span class="offer-badge">${isOffer?'4,5% oferta':''}</span></span><span class="pv red">- ${fmt(totFee)}</span></div>
+        <div class="pay-row"><span class="pl">Repasse ao profissional</span><span class="pv green">${fmt(totLiq)}</span></div>
+      </div>
+      <div class="pay-box"><h5>Forma de pagamento</h5>
+        <div class="pay-methods">
+          <div class="pay-method${payMethod==='pix'?' active':''}" onclick="payMethod='pix';renderPayStep()">💠 Pix</div>
+          <div class="pay-method${payMethod==='cartao'?' active':''}" onclick="payMethod='cartao';renderPayStep()">💳 Cartão</div>
+          <div class="pay-method${payMethod==='boleto'?' active':''}" onclick="payMethod='boleto';renderPayStep()">📄 Boleto</div>
+        </div>
+        ${payMethod==='pix'?`<div class="pix-code">00020126580014br.gov.bcb.pix0136dexjob${Date.now()}5204000053039865404${totV.toFixed(2)}5802BR5906DexJob</div><p style="font-size:.74rem;color:var(--muted);text-align:center">Copie o código Pix acima</p>`:''}
+        ${payMethod==='cartao'?`<div class="fg" style="margin:.7rem 0 .5rem"><label>Número</label><input type="text" placeholder="0000 0000 0000 0000"/></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:.6rem"><div class="fg"><label>Validade</label><input type="text" placeholder="MM/AA"/></div><div class="fg"><label>CVV</label><input type="text" placeholder="123"/></div></div>`:''}
+        ${payMethod==='boleto'?`<p style="font-size:.82rem;color:var(--muted);margin-top:.6rem;line-height:1.6">Vencimento em 3 dias úteis. Serviço liberado após confirmação.</p>`:''}
+      </div>
+      <div style="display:flex;gap:.7rem">
+        <button class="btn-ghost" style="flex:.4;padding:.7rem" onclick="payStep=2;renderPayStep()">← Voltar</button>
+        <button class="btn-gold" style="flex:1;padding:.7rem" onclick="confirmarPagamento()">Confirmar pagamento ${fmt(totV)}</button>
+      </div>`;
+  } else {
+    document.getElementById('pay-body').innerHTML=`
+      <div class="pay-steps"><div class="pay-step done">1. Serviço</div><div class="pay-step done">2. Datas</div><div class="pay-step done">3. Pagamento</div><div class="pay-step active">4. Confirmação</div></div>
+      <div style="text-align:center;padding:2rem 1rem">
+        <div style="font-size:3rem;margin-bottom:1rem">✅</div>
+        <h3 style="font-size:1.15rem;font-weight:700;margin-bottom:.6rem">Serviço contratado!</h3>
+        <p style="color:var(--muted);font-size:.84rem;line-height:1.7;margin-bottom:1.5rem">
+          <strong style="color:#fff">${p.name}</strong> foi contratado(a).<br/>
+          Datas: <strong style="color:var(--gold)">${selectedDates.join(', ')}</strong><br/>
+          O pagamento será repassado após a conclusão do serviço.
+        </p>
+        <button class="btn-gold" style="width:100%" onclick="closePay();showPage(currentUser&&users[currentUser]?users[currentUser].type==='contratante'?'cliente':'home':'home')">Ir para minha área</button>
+      </div>`;
+  }
+}
+
+function confirmarPagamento(){
+  const p=pros[currentModalIdx];const emps=EMPREITADAS[p.role]||[];
+  const isOffer=true;const fee=isOffer?DEXJOB_FEE_OFFER:DEXJOB_FEE;
+  let valor=0;
+  if(payMode==='empreitada'&&emps.length)valor=emps[selectedEmpIdx]?emps[selectedEmpIdx].preco:p.price||100;
+  else valor=(p.price||50)*selectedHoras;
+  const totV=valor*Math.max(selectedDates.length,1);const totFee=totV*fee;const totLiq=totV-totFee;
+  const servico=payMode==='empreitada'?(emps[selectedEmpIdx]?emps[selectedEmpIdx].label:p.role):`${selectedHoras}h de ${p.role}`;
+  const contrato={servico,datas:[...selectedDates],valor:totV,status:'agendado',prestadorNome:p.name,prestadorEmail:p.email||'',clienteNome:users[currentUser].name,clienteEmail:currentUser};
+  // adiciona ao contratante
+  users[currentUser].contratos.push({...contrato});
+  // adiciona ao prestador
+  const pidx=pros.findIndex(x=>x.name===p.name);
+  if(pidx>=0&&users[pros[pidx].email]){users[pros[pidx].email].contratos=users[pros[pidx].email].contratos||[];users[pros[pidx].email].contratos.push({...contrato});}
+  payStep=4;renderPayStep();
+}
+
+// MINI CALENDÁRIO
+function renderMiniCal(){
+  const months=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  const y=calDate.getFullYear(),m=calDate.getMonth();
+  const first=new Date(y,m,1).getDay();
+  const days=new Date(y,m+1,0).getDate();
+  const today=new Date();today.setHours(0,0,0,0);
+  let cells='';
+  for(let i=0;i<first;i++)cells+=`<div class="cal-day empty"></div>`;
+  for(let d=1;d<=days;d++){
+    const dt=new Date(y,m,d);dt.setHours(0,0,0,0);
+    const key=`${d.toString().padStart(2,'0')}/${(m+1).toString().padStart(2,'0')}`;
+    const past=dt<today,sel=selectedDates.includes(key),isToday=dt.getTime()===today.getTime();
+    cells+=`<div class="cal-day${sel?' selected':''}${past?' past':''}${isToday?' today':''}" onclick="${past?'':'toggleDate(\''+key+'\')'}">  ${d}</div>`;
+  }
+  return`<div class="mini-cal">
+    <div class="mini-cal-header">
+      <button class="mini-cal-nav" onclick="calDate=new Date(calDate.getFullYear(),calDate.getMonth()-1,1);renderPayStep()">‹</button>
+      <span>${months[m]} ${y}</span>
+      <button class="mini-cal-nav" onclick="calDate=new Date(calDate.getFullYear(),calDate.getMonth()+1,1);renderPayStep()">›</button>
+    </div>
+    <div class="mini-cal-days">
+      ${['D','S','T','Q','Q','S','S'].map(d=>`<div class="cal-dow">${d}</div>`).join('')}
+      ${cells}
+    </div>
+  </div>`;
+}
+function toggleDate(key){const i=selectedDates.indexOf(key);if(i>=0)selectedDates.splice(i,1);else selectedDates.push(key);selectedDates.sort();renderPayStep();}
+function removeDate(key){const i=selectedDates.indexOf(key);if(i>=0){selectedDates.splice(i,1);renderPayStep();}}
+
+// ---- AVALIAÇÃO MÚTUA ----
+let avalJobIdx=null,avalRole=null,avalStars=0;
+function openAvalMutua(jobIdx,role){
+  avalJobIdx=jobIdx;avalRole=role;avalStars=0;
+  const u=users[currentUser];const c=u.contratos[jobIdx];
+  const outroNome=role==='prestador'?c.clienteNome:c.prestadorNome;
+  document.getElementById('aval-body').innerHTML=`
+    <p style="font-size:.85rem;color:var(--muted);margin-bottom:1rem">Avalie <strong style="color:#fff">${outroNome}</strong> referente ao serviço: <strong style="color:var(--gold)">${c.servico}</strong></p>
+    <div class="rating-stars" id="aval-stars">
+      <span class="rstar" data-role="aval" data-v="1">★</span><span class="rstar" data-role="aval" data-v="2">★</span><span class="rstar" data-role="aval" data-v="3">★</span><span class="rstar" data-role="aval" data-v="4">★</span><span class="rstar" data-role="aval" data-v="5">★</span>
+    </div>
+    <div class="fg" style="margin-bottom:1rem"><label>Comentário</label><textarea rows="3" id="aval-text" placeholder="Como foi a experiência?"></textarea></div>
+    <button class="btn-gold" style="width:100%" onclick="submitAval()">Publicar avaliação</button>`;
+  document.getElementById('aval-overlay').classList.add('show');
+}
+document.addEventListener('click',e=>{
+  if(e.target.classList.contains('rstar')&&e.target.dataset.role==='aval'){
+    avalStars=parseInt(e.target.dataset.v);
+    document.querySelectorAll('[data-role="aval"]').forEach((s,i)=>s.classList.toggle('lit',i<avalStars));
+  }
+  if(e.target.classList.contains('rstar')&&!e.target.dataset.role){
+    // review normal não existe mais no modal, ignorar
+  }
+});
+function submitAval(){
+  if(!avalStars){alert('Selecione de 1 a 5 estrelas.');return;}
+  const text=document.getElementById('aval-text').value.trim();if(!text){alert('Escreva um comentário.');return;}
+  const u=users[currentUser];const c=u.contratos[avalJobIdx];
+  const now=new Date();const date=`${now.getDate().toString().padStart(2,'0')}/${(now.getMonth()+1).toString().padStart(2,'0')}/${now.getFullYear()}`;
+  if(avalRole==='prestador'){
+    // prestador avalia contratante — guarda no contrato
+    c.avalPrestador=avalStars;c.status='avaliado';
+  } else {
+    // contratante avalia prestador — adiciona review no perfil do pro
+    c.avalContratante=avalStars;c.status='avaliado';
+    const pidx=pros.findIndex(x=>x.name===c.prestadorNome);
+    if(pidx>=0)pros[pidx].reviews.push({stars:avalStars,text,author:u.name,date});
+  }
+  document.getElementById('aval-overlay').classList.remove('show');
+  renderHome();
+  if(avalRole==='prestador')buildServicos();else buildContratos();
+}
+
+// ---- CAROUSEL ----
+const slides=[{em:'🧹',bg:'#1a1408',accent:'#c9a84c',quote:'"Encontrei uma diarista incrível em menos de 10 minutos!"',client:'Ana Paula · Natal, RN',stars:5,role:'Diarista contratada'},{em:'⚡',bg:'#08121a',accent:'#4c8ec9',quote:'"O eletricista chegou no horário e o preço foi justo."',client:'Ricardo M. · Parnamirim',stars:5,role:'Eletricista contratado'},{em:'🏗️',bg:'#0a160a',accent:'#4cc97a',quote:'"Minha reforma ficou perfeita do início ao fim."',client:'Cláudia S. · Mossoró',stars:5,role:'Pedreiro contratado'},{em:'🎨',bg:'#100a16',accent:'#7a4cc9',quote:'"Nunca pensei que seria tão fácil achar um bom pintor!"',client:'Fernanda L. · Natal',stars:5,role:'Pintor contratado'},{em:'🌿',bg:'#081210',accent:'#4cc9c9',quote:'"Meu jardim ficou lindo. Resultado além do esperado!"',client:'Marcos T. · Natal, RN',stars:5,role:'Jardineiro contratado'}];
+let carIdx=0,carTotal=slides.length,carTimer;
+function buildSlides(){document.getElementById('carousel-track').innerHTML=slides.map((s,i)=>`<div class="carousel-slide" style="background:${s.bg}"><div class="slide-inner"><div class="slide-icon-wrap" style="background:${s.accent}18;border-color:${s.accent}33"><span class="slide-icon-em">${s.em}</span></div><div class="slide-stars">${'★'.repeat(s.stars)}</div><p class="slide-quote">${s.quote}</p><div class="slide-client-row"><div class="slide-client-av" style="background:${s.accent}22;color:${s.accent}">${s.client[0]}</div><div><div class="slide-client-name">${s.client}</div><div class="slide-role-tag" style="color:${s.accent}">${s.role}</div></div></div></div><div class="slide-deco" style="background:${s.accent}08;border-color:${s.accent}15"></div></div>`).join('');document.getElementById('carousel-dots').innerHTML=slides.map((_,i)=>`<div class="cdot${i===0?' active':''}" onclick="carGo(${i})"></div>`).join('');}
+function carGo(i){carIdx=(i+carTotal)%carTotal;document.getElementById('carousel-track').style.transform=`translateX(-${carIdx*100}%)`;document.querySelectorAll('.cdot').forEach((d,j)=>d.classList.toggle('active',j===carIdx));}
+function carMove(dir){clearInterval(carTimer);carGo(carIdx+dir);startCarTimer();}
+function startCarTimer(){carTimer=setInterval(()=>carGo(carIdx+1),4000);}
+
+buildSlides();startCarTimer();renderHome();updateNav();renderEmp('');
+</script>
+</body>
+</html>
